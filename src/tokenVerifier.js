@@ -98,24 +98,6 @@ function getSanitizedIssuerUrl(rawUrlString) {
   return sanitizedUrl.replace(/[/]+$/, '');
 }
 
-/**
- * The service client check and the JWKS fetch must read the same issuer value. Any issuer that a runtime could normalise differently is rejected.
- */
-function getCanonicalIssuer(issuer) {
-  const issuerMatch = !(/[?#\\]/).test(issuer) && issuer.match(/^([a-z][a-z0-9+.-]*:\/\/[^/@]+)(\/.*)?$/i);
-  if (!issuerMatch) {
-    return null;
-  }
-
-  const path = (issuerMatch[2] || '').replace(/\/$/, '');
-  const segments = path ? path.slice(1).split('/') : [];
-  if (segments.some(segment => !segment || segment === '.' || segment === '..' || (/%(2e|2f|5c)/i).test(segment))) {
-    return null;
-  }
-
-  return { url: `${issuerMatch[1]}${path}`, path };
-}
-
 module.exports = async function(authressCustomDomainOrHttpClient, requestToken, options = { expectedPublicKey: null, verifierOptions: {} }) {
   const httpClient = typeof authressCustomDomainOrHttpClient === 'object' ? authressCustomDomainOrHttpClient : client;
   const authressCustomDomain = typeof authressCustomDomainOrHttpClient === 'object' ? authressCustomDomainOrHttpClient.baseUrl : authressCustomDomainOrHttpClient;
@@ -147,29 +129,31 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
     throw new TokenVerificationError('Unauthorized: No Issuer found');
   }
 
-  const canonicalIssuer = getCanonicalIssuer(issuer);
-  if (!canonicalIssuer) {
-    throw new TokenVerificationError(`Unauthorized: Invalid Issuer: ${issuer}`);
-  }
-
   const completeIssuerUrlOrigin = new URL(getSanitizedIssuerUrl(authressCustomDomain)).origin;
   const altIssuerUrlOrigin = new URL(sanitizeUrl(authressCustomDomain)).origin;
   const altGlobalIssuerUrlOrigin = new URL(sanitizeUrl(authressCustomDomain)).origin.replace(/^https:\/\/([a-z0-9-]+)[.][a-z0-9-]+[.]authress[.]io$/, 'https://$1.api.authress.io');
-  try {
-    if (new URL(issuer).origin !== completeIssuerUrlOrigin && new URL(issuer).origin !== altIssuerUrlOrigin && new URL(issuer).origin !== altGlobalIssuerUrlOrigin) {
+  const allowedIssuerOrigins = [completeIssuerUrlOrigin, altIssuerUrlOrigin, altGlobalIssuerUrlOrigin];
+
+  // The issuer must either be exactly the Authress custom domain, or otherwise it must be a service client issuer for that domain.
+  // * Service client tokens must have the sub and the client_id exactly match the clientId in the issuer, and the keys are only ever fetched from that client's jwks.
+  // * The clientId is everything after the /v1/clients/ up until the next path separator, and the jwks url is constructed from it, so that any trailing parts of the issuer are never used.
+  let jwkKeyListUrl;
+  const topLevelIssuerOrigin = allowedIssuerOrigins.find(origin => issuer === origin || issuer === `${origin}/`);
+  if (topLevelIssuerOrigin) {
+    jwkKeyListUrl = `${topLevelIssuerOrigin}/.well-known/openid-configuration/jwks?kid=${kid}`;
+  } else {
+    const serviceClientIssuerPrefix = allowedIssuerOrigins.map(origin => `${origin}/v1/clients/`).find(prefix => issuer.startsWith(prefix));
+    if (!serviceClientIssuerPrefix) {
       throw new TokenVerificationError(`Unauthorized: Invalid Issuer: ${issuer}, Expected: ${completeIssuerUrlOrigin}`);
     }
-  } catch (_) {
-    throw new TokenVerificationError(`Unauthorized: Invalid Issuer: ${issuer}, Expected: ${completeIssuerUrlOrigin}`);
+    const clientId = issuer.slice(serviceClientIssuerPrefix.length).split('/')[0];
+    if (!clientId || clientId === '.' || clientId === '..' || clientId !== unverifiedToken.payload.client_id || clientId !== unverifiedToken.payload.sub) {
+      throw new TokenVerificationError(`Unauthorized: Invalid Sub found for service client token: ${unverifiedToken.payload.sub}`);
+    }
+    jwkKeyListUrl = `${serviceClientIssuerPrefix}${encodeURIComponent(clientId)}/.well-known/openid-configuration/jwks?kid=${kid}`;
   }
 
-  // Handle service client checking
-  const clientIdMatcher = canonicalIssuer.path.match(/^\/v\d\/clients\/([^/]+)\/?$/);
-  if (clientIdMatcher && clientIdMatcher[1] !== unverifiedToken.payload.sub) {
-    throw new TokenVerificationError(`Unauthorized: Invalid Sub found for service client token: ${unverifiedToken.payload.sub}`);
-  }
-
-  const key = options.expectedPublicKey || await getPublicKey(httpClient, `${canonicalIssuer.url}/.well-known/openid-configuration/jwks?kid=${kid}`, kid);
+  const key = options.expectedPublicKey || await getPublicKey(httpClient, jwkKeyListUrl, kid);
 
   try {
     const verifiedToken = await jwtVerify(authenticationToken, await importJWK(key), { algorithms: ['EdDSA', 'RS512'], issuer, ...options.verifierOptions });
