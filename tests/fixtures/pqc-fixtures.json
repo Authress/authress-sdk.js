@@ -1,0 +1,421 @@
+{
+  "description": "Static JWT verification and service client fixtures shared by every Authress SDK. See README.md.",
+  "customDomain": "auth.example.com",
+  "issuer": "https://auth.example.com",
+  "accountId": "acc_fixture",
+  "clientId": "sc_fixture",
+  "serviceClientIssuer": "https://auth.example.com/v1/clients/sc_fixture",
+  "jwksUrls": {
+    "account": "https://auth.example.com/.well-known/openid-configuration/jwks",
+    "serviceClient": "https://auth.example.com/v1/clients/sc_fixture/.well-known/openid-configuration/jwks"
+  },
+  "tokens": {
+    "validEdDSA": {
+      "description": "Valid EdDSA signature by an Ed25519 key that declares alg EdDSA",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "validRS512With2048BitKey": {
+      "description": "Valid RS512 signature by a 2048 bit RSA key",
+      "kid": "rs512-2048",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJSUzUxMiIsImtpZCI6InJzNTEyLTIwNDgiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.YpZKSgNVPXqwixCUWZ98hHjuljlsJp-BtaveyyltmqDfVsHLbm-2IwomMyJWmIP4tiJNQTYOhKNEz183gD5WUssErZYw4eRJ0Y_j64LDIltiy0E2AUE-CbdToC6vtmdDgsHscZ6tlrisMZen63rHdk5Fdz5-S9MMDrEAuMOWuDMbmqFS21kXpBLH_KIgP-9PhMFivIQddBr5oi4P3i4vtxaSVsjz4tqzGBGL3xGSxKeDo6kY4sRR3LeSsNi9nDCBCabUz37JorWSkqr2clBhCanlOCPKjmqgI8RsxoAjaBLHhMC5wZw8UBJEgypZkBAKU2S9Q9ur_C71JV9kM7yJKA"
+    },
+    "validRS512With4096BitKey": {
+      "description": "Valid RS512 signature by a 4096 bit RSA key",
+      "kid": "rs512-4096",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJSUzUxMiIsImtpZCI6InJzNTEyLTQwOTYiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.xmO2dsWpqDWgQD9o7M-s0yBKFEt_wMlq6iaqfCOYnJRVfmxgnAYgEyTiwPsidlgFgRB9kEKyzwUw6wq7pD6mc75qrIQ6dopOVX0FSl6LS4N3EJhT73Ugi_CkqXuByYj17Ff4s9MsiNw_iENOlVA2_9f9ZFlhFuB4EgQsPWqU4kvP99uLR3Fx4eEZcJmosAz4NEC-HKCZzVeZ99ca2cp9qMHR7YImbYr-xjb0mAgrBpCbln3n6OjmiSPi31TOTn5jc1s8713NV5ZaJz72kILdf5DyZT9aIkq1Mp4gy6tFCPIQpToVzB-PBt8DHIKPDrQIHjnjSdsPhXhUwS6tnME2nAlGuz4iJeh8YaNNeygcmOC00pr53CQSFbUyF6IoVC0QuFcq6T7r5hfIc6Ib4ZKV9UvRZtDvfxgoHbnFVf9Vm2l2ez-kvBjA8beNCnu70W6-SKzV5moSobnuI84HOrXWBrz-iGNEGMXxj5F8rH-9vU-hG3TZxDlS7fTTKvXNGXZb2U1IHbwg2N9Xv7bsw2Fv5c1VT6wB62qbED04stOIWyjyK1gBq2oXS7bxojFE8ml3hFMkwFgjbvoccKJDDZIsTTOnTUKqHOjGBUvUvTZ_Vw020Pf4Jey1v6cBSQ71kxu6BGdm6L_AH70S8tEJde_LlMaLDDFsP4qDH9aRrnF_gFM"
+    },
+    "validRS256With2048BitKey": {
+      "description": "Valid RS256 signature by a 2048 bit RSA key",
+      "kid": "rs256-2048",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzMjU2LTIwNDgiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.TPKFRyqlMk_BJaWgzcCugMkrvrZsQgNbBjQXboYTscV4ShKDS9S-sMI7nTAL0gG5uAbLOfIPX0037z4Ci_orw4wT24OphjgNBlzCXaMUxyiEQc8OgI1TErP96QuOtlX15rsVtPs9nXo1Sblsuzwvnoqt3BL7gA_ns6r5d6arHg4eDs63QrSbkwwX93iyLRpBPaOC4eiuCiqaqKMZuX-DRipddpjuRCrwX9f3-hQzuSBESnBxEG99Tb2XxV45vWus5L7JvLLnp0Z6oqeV2HKiz9LqTUw9_TVgfDWLOldxO_4gfiXuLV-t_WM581s8tnWffk6YR97O4aLUJD6KLRBQzg"
+    },
+    "validES256": {
+      "description": "Valid ES256 signature by a P-256 key. No SDK is expected to support this",
+      "kid": "es256-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzMjU2LTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.FiOfkOMwp5ku1jT7kHYb4vnJTKD88xmajOjZzwmIPHeTS3KmBbjet8mIrzd_uZBY7MZXwiFeUoNxhcwQ3VAdcg"
+    },
+    "validMlDsa44": {
+      "description": "Valid ML-DSA-44 signature by the AKP key (RFC 9964). No SDK supports this yet",
+      "kid": "mldsa44-1",
+      "jwks": "jwksWithMlDsa44",
+      "token": "eyJhbGciOiJNTC1EU0EtNDQiLCJraWQiOiJtbGRzYTQ0LTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.t-9t47TmhHubFXYvdZ3QSuUA9BupYe4gjT8NaNTrTm6pYHU_68s_mK2vwQgWCRUC7Y8yz4l84UiI3jTW1iFNs75wjF2_OxuW7GUXfdw0Fag89Bg01hCweRn3j0nGN8XtFxcfYri3zzvTXvM92tkZp93egsaWXQ3eYQ_y7xKptCHVlVt2z2FuwNtHU6nitoE6SGQYDXdMOOso24fAh-Oj8mnhPFflTyYTnV4_eioWgtH07IBJrPUplIW2zoLBif57tsQ9LaKCtXUPyE4LH-P4RS0_JQyXgxRm2IdUHRru0dCLQtwXNWV__zoKLCTsJ8GFsiuRJpItuk6o4kmsUsNMI0CtJA6PVYjomrhQ3L9ntJMqBsiXSyf7pz_lYZUJy2n4Y25YFCzJNKnfWKdsLmv1ayo2AiENfDg6UzmDoK7ckRyuh7N4KQlfeMrdCq2gs66SiFJ8NKMD7WrRM7Zf4e-VkLxejFKRtu_UYptldxTh6E05ZX9f3etzcAk0MQVvSFpwHfIxdWaoNLsMickYXb_ga8fcSu5eUS71IqQIA0jHbCWH27jQoRauZ1tvUaYcAuhh9icwPWSxvI7FgVPFmaDVou-GyxZHOpLbitzDXCrqu3IXU4sbI00jzV1i4fMnx3myI1CEQpt0kWf0rY-JKhtP8qEl3sEoQc6HhcruFLr5DUN3QBA2ABWa2HErkPznRtK99YknWfrGOgAnsfz0vGfyhZ1d-ksXRmlpaJ7toqeQSW7nOGKYAPhh8NBhfT-AMYnM5IAac58MYYnfLSw1qCQwlDjeb0mXGnftp3sd_fW61iS8YqMdGL5Bh39R9tyMpeSZyFOw28a-c_7AqfEFFs7zdLTqiI8Mgpy36HmVN1syz5xriVMqTc5Et70b6haHssnrKmE_DsU7qAgTQBopdpBX55ZkldI531DW88_HXEngUCswXqcM6lQZ6oEg4oI3vxv8miRiEmFz2q6cuwsj6Lsgc3OlKedA9Yi0WUT_wbzdDYwEZoAqFWVXNEbonv-h7OIZcYgil4PBLCB57JtRxN_TFtKKz1PmCYc81Zg6EAjsyoiMCSplp34-vhHS-y-aiLN6czkmkpxRGh7jGCmyWz9UMIh6hnQge-JW9kAHHmiiVoAjtzwRTxohz_z-uL_zA66xryTe0zQm9iUgSgY1YEQJa_ST4PKJIqHRs4mFjibKod2pXbqJlpg-xP7JAXpdjEyqrHWqTqDqB2k8H88SKUXbOZxLV7aaGVmg9bo9uoBhAANn0aZiUhOSHy5QpR5kgRYlClQPX860vsYCh47PVigXdrwtf6EON5JU5u1-VW-WYjjomozphujJAN-v6Ug8dMDGEGd4MSA7WYObW-Ae8bib23KSefHWTjeu2UNmeUmpIMiKnoOu_BErquuvjwV0aTsp8pn-uQ2oC1UhwyEBjZBMFyRju8bPO_hbHCT50wOXdlpnIx8W3CbaOPlYc09Q4FoWJUa4ioCh1juoeq9gfdpH8gsvUqsJ78LYB7KBGNpora5ZXCAmjAvPGjxLISXy3SgFXNY0vYal_wv6fTaTyfPRV_fdtZed0ID0wdZZlY-5WwqqsRzOtXnTIVI7PxB0s1BDT_ZVrKD4DacWVAwHPisueqyU7KFPbVfGzG637Jxbuip59JxBIHi71snlC5aw6Yjdw2bSeSBbZNMN2YEqLJMNRfBF4Of-Emzl2_MijLvaW-543nIAREMwzaOgnmXNdTinjC37uh7D9i675fWjkxs6h_e2mhbYXY2I2_dEtFF6rjdt9UJXhlDZ8jD0EgeAGNV3GmNJlr5xB8X7YWFjiza2GlAnj_sVt5bgU7jcBmo9pH-t1vQCwcTqXM8jcSI2HfgGQpaL5zTZzmnaLGlMJyPBjKCnam0CvdPkmDBr-Z8UhUsrB2rJjUNF9olZrCzQCwIu__tf-lgxgcY3AZqR_7MaBGGxqZictU0OFUj1iYLp6av5MY4c8rzOLxeWjCLW-4MP0kghZ6jAIsLiM3P-y7hLoCuJYP-BEu5TILcgMpPmIqraJWC1flnZRVrWixDhqdX_GKq4xnqqewEVS198pHkhiTCcYQSreWRUTUIFWG4LQNL-8q44pw23tVo6hbmfU1E8jK_rB3Nb0UU7RDWC1Afx1h9BU3k41z3IxcNUe95u8nnDnk__1Gs-UQUFee0dLo3RIwfc6LJdoiqDlXw3h9W7qfACLFcw23z7pvzyJ7zwEzUFI3_bT2Tc8KyalMTX5QAhX9cCzCy58BiOaZcU2NGxBNutX4f7Ux2ofE441VDvFFHS39qg-v8UhGxsQuA6NBVYaj3hQJZAMzAHMAuwygDRKY95uQCfCi2QVuwp1BhQUbkzv3HZXIYhOdNm2TPhAy51g5Euo9fQ62Id14A53rG1N6TRxER-8rAFIXwvQcLedoilSA2PQoRHyziMzAau0HoXjIq8hy7B_CY9RrRgsio8y_jRh6cOHQ03Gm1gAWwqCZ2u84lvwBzBEDSOm-aTQJAycXwQ2I-6x3Bt8VeYM-X5231vIwGo8raHRn2TWVpDTz3gJsp3dcurkds8v3HJGm9g9rqU9GfKLUSfks-MItCxDGJHpyBNg1oD_entzl182Cd19JsIVc1QK-BT9GbsGghZJbWrDZ9TbjIUVW_cQ4VTXvVouaPJByzAh8TYInM9bDICRACvrbpU8hik9jWE02kZmBZorKwIGRQGj61u1hvxDR9JlTVglLWzAagtelcH_2JTB5e-NKwBRaGGUEUM_1HfOVjxe6ygJ0ZvLF7z1J7ZTOdtt-cykFi6pvNf6oicUa7wlgIOeCDYeCZUJJ4de56qkQYqDi_xdAQq6iHuFzwrk-lr3YJoB6k6HMXNag4EdJ3nJuJOaL62QTYFaylya4SPH2UIEPTtFp1nm0TEhb9d6BIyoHJ8lX8WKsjdT-K3cnuC81BazJDQz84YYZ4rMolYkCgOc5WPAhWuFOe3ogQjOPrvWtZE7XPsxmi19Mld3PTIklipfog529qrVjM1d3z9HOL4Ac5aVsEQj5Re3Y0SPtOgpzUjXITH4d2FZE8ulzOE0QyVVrG7i_Uk-nc5soH-V7MER_KIWySGjnNNWfP1xpMP9_caWr8fvwip_Go1ockIETc5Xm90e4-Zo77T5QInKDE_R0xOYqHCzNTW4_gLDyQsW290d4iarrLBwsXIzeL2BCEjMTRITFVYX2iFir7U6fb4AAAAAAAAAAAAAAAAAA4eMUM"
+    },
+    "validEdDSAWhenJwkHasNoAlg": {
+      "description": "Valid EdDSA signature, the matching JWK has no alg member",
+      "kid": "ed-1",
+      "jwks": "jwksWithoutAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "validRS512WhenJwkHasNoAlg": {
+      "description": "Valid RS512 signature, the matching JWK has no alg member",
+      "kid": "rs512-2048",
+      "jwks": "jwksWithoutAlg",
+      "token": "eyJhbGciOiJSUzUxMiIsImtpZCI6InJzNTEyLTIwNDgiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.YpZKSgNVPXqwixCUWZ98hHjuljlsJp-BtaveyyltmqDfVsHLbm-2IwomMyJWmIP4tiJNQTYOhKNEz183gD5WUssErZYw4eRJ0Y_j64LDIltiy0E2AUE-CbdToC6vtmdDgsHscZ6tlrisMZen63rHdk5Fdz5-S9MMDrEAuMOWuDMbmqFS21kXpBLH_KIgP-9PhMFivIQddBr5oi4P3i4vtxaSVsjz4tqzGBGL3xGSxKeDo6kY4sRR3LeSsNi9nDCBCabUz37JorWSkqr2clBhCanlOCPKjmqgI8RsxoAjaBLHhMC5wZw8UBJEgypZkBAKU2S9Q9ur_C71JV9kM7yJKA"
+    },
+    "validEdDSAWithAkpKeyInJwks": {
+      "description": "Valid EdDSA signature, but the JWKS also contains an ML-DSA-44 AKP key",
+      "kid": "ed-1",
+      "jwks": "jwksWithMlDsa44AndEdDSA",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "validEdDSAWithUnknownKeyTypeInJwks": {
+      "description": "Valid EdDSA signature, but the JWKS also contains a key with an unknown kty and alg",
+      "kid": "ed-1",
+      "jwks": "jwksWithUnknownKeyType",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "validEdDSAWithNonStringJwkMembers": {
+      "description": "Valid EdDSA signature, the matching JWK also has non string members (key_ops array, ext boolean)",
+      "kid": "ed-1",
+      "jwks": "jwksWithNonStringMembers",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "tamperedSignature": {
+      "description": "EdDSA token whose signature has its first character changed",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.AqIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "tamperedPayload": {
+      "description": "EdDSA token whose payload was changed after signing (sub user_fixture became user_admin)",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2FkbWluIiwiYXVkIjoiYWNjX2ZpeHR1cmUuYWNjb3VudHMuYXV0aHJlc3MuaW8iLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMCwic2NvcGUiOiJvcGVuaWQifQ.1qIMnjGFJk2k_5Jd3JWvf5Yhav9ME7RGL5wsUbHHF2mVlEuCjwGRkChW3aY3gnQsBrvdN63gkwcYBXp6LNfoAw"
+    },
+    "unknownKid": {
+      "description": "Valid EdDSA signature but the kid is not present in the JWKS",
+      "kid": "kid-that-does-not-exist",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImtpZC10aGF0LWRvZXMtbm90LWV4aXN0IiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.itSHDArn-K-V4Dp9LEjei8GjoE3DTQ07hm5TvIB0PsTzqJ9S5uVo6PjmBHUGcFzoBWkbg2fGHdSpSp2IfueFBA"
+    },
+    "expired": {
+      "description": "Valid EdDSA signature but exp is 2001-09-09",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxMDAwMDAwMDAwLCJzY29wZSI6Im9wZW5pZCJ9.ZFby8kmFFmC0hMY5uhkZ6EX4reHDruvt5oTDsLw5yah-r3pT-He8SKTP5QD2B5F-h-Gza9SAonHtUxM1Ou0dBw"
+    },
+    "wrongIssuer": {
+      "description": "Valid EdDSA signature but iss is a different origin than the custom domain",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL290aGVyLmV4YW1wbGUub3JnIiwic3ViIjoidXNlcl9maXh0dXJlIiwiYXVkIjoiYWNjX2ZpeHR1cmUuYWNjb3VudHMuYXV0aHJlc3MuaW8iLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMCwic2NvcGUiOiJvcGVuaWQifQ.3WQtMZyawnmi9CwYhY1dh5d6xRzF-E3KMgrxEMA-0FMjpFI-WUeNSc-kYlTBg4LTZT4xgmPwq71tW7Xu6AJoCA"
+    },
+    "headerAlgDiffersFromJwkAlg": {
+      "description": "Signed by the Ed25519 key but the header alg says RS512, while the JWK says EdDSA",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJSUzUxMiIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.YCuV5KUURDuZplshdsT20VqTBG51zMLtxLQhQSJwhXFsSz4XeCDN9ecLXM53gGZxpcOrN-nwtPfdnjqnIBX2AQ"
+    },
+    "headerAlgRS256ForRS512Key": {
+      "description": "Signed with RSA-SHA512 by the RS512 key but the header alg says RS256, while the JWK says RS512",
+      "kid": "rs512-2048",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzNTEyLTIwNDgiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9.hgHjndvdl5n0vlUxst2AQVoXznRZD4K4f8U-Oo_UksuXkkr4nNRaiHwig9nUptm_NhFbvSqJ2YlXSDqDexOJHwe8LTrp_qiNSWXYD-_IPwRUtlfWdDqMzB-Afg3sBjXKT6_Tn1P5ipsMa6V0a7hEv3Kfdy1oTch2iXBl3XH0X4_nSt6vqUNOHTA-nO4WmBaHdJotsvK5l_6LRCiKhYFeCNkFQWanFOQjrv73zj5wRmlcyeY0UxaGZVCQPrbuCK21ODnH0c_gM4GVg3yJnnUU0zTjUI3NKS0D-QdM4qM1RBTzmTzY-fohxsxJY8f2siv4aPB6BejLit-6dKJWLzN2bA"
+    },
+    "algNoneUnsigned": {
+      "description": "Header alg none with an empty signature",
+      "kid": "ed-1",
+      "jwks": "jwksAllWithAlg",
+      "token": "eyJhbGciOiJub25lIiwia2lkIjoiZWQtMSIsInR5cCI6ImF0K2p3dCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyX2ZpeHR1cmUiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCJ9."
+    }
+  },
+  "serviceClientTokens": {
+    "validEdDSA": {
+      "description": "Valid service client EdDSA token. iss, sub and client_id all equal the clientId",
+      "kid": "sc-ed-1",
+      "jwks": "serviceClientJwks",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6InNjLWVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20vdjEvY2xpZW50cy9zY19maXh0dXJlIiwic3ViIjoic2NfZml4dHVyZSIsImF1ZCI6ImFjY19maXh0dXJlLmFjY291bnRzLmF1dGhyZXNzLmlvIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDAsInNjb3BlIjoib3BlbmlkIiwiY2xpZW50X2lkIjoic2NfZml4dHVyZSJ9.ySFJOOXNJR-alzFLDpl0aIVS4W-cwy67AVCAX3E1JmgA5URW_bmVc7Slyqv6d1ltUpcb3mNuv1AQhR7Xf-OhCg"
+    },
+    "subDoesNotMatchIssuerClientId": {
+      "description": "Valid signature, but sub and client_id are sc_other while the issuer path is sc_fixture",
+      "kid": "sc-ed-1",
+      "jwks": "serviceClientJwks",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6InNjLWVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20vdjEvY2xpZW50cy9zY19maXh0dXJlIiwic3ViIjoic2Nfb3RoZXIiLCJhdWQiOiJhY2NfZml4dHVyZS5hY2NvdW50cy5hdXRocmVzcy5pbyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwLCJzY29wZSI6Im9wZW5pZCIsImNsaWVudF9pZCI6InNjX290aGVyIn0.6AQDuDtEUangYNr3IlVxqNtF_2rVdwB4_tpPpFKZc4-JN55PmEidx7Cc_gcFr5M3El51gLUyE--_zFyH7w-6Aw"
+    }
+  },
+  "jwks": {
+    "jwksAllWithAlg": {
+      "keys": [
+        {
+          "crv": "Ed25519",
+          "x": "B34t4393qaSFelB7Voh4ZNpXoqpPUw6UqcOF7F1MTYE",
+          "kty": "OKP",
+          "alg": "EdDSA",
+          "kid": "ed-1",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "q-e9upwHEox90LJnGpKAn5PIR34JAA5Bvyrr9RFWyCzO6rzr0v6f_XCT357pR6gBLnzKp6ehgf_55EYkQJNAq-sd59QgVlKuVnK3xgUxSMoHVZTQ52NbZwQv-PUZtRh3LSBOyH_KHOw0kfYYJlOLoTm4aEQNXqfVSFoFxy3LYGwWvxtLATC-iOUKwp9n-VgCpOiGq5Siyb3R3yz4DuPK7p_-sswvORKBFrWXBG3CyTLP2gmRr6Kq4cZi1q6B1Lzt-oZj0sDrQgYKTwMn1ClWUTHMxWgkfm04m8x-OcfAF7EKwlgMT1w5U22TUPoCzz7IRFiQAApOI4y5-j83w_xzHQ",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "2__X05hlagNmcrx4Gy7Lo_bgEXlj2-gl8OXeGdNjpQP0yHHXBlJiWBQHisGP8xeiq5wLBtSPrJQg2p1iIruaYWX4x4csNlR_lZbjZj0W9R6lLTVlGkKOumd0hdymxv5jSU8BVVjYFgTXl8y2i7zjRcxICBkZIfEF1_ERol_vKk54C5QsFMhoOS_pflT6wlobeSA8NMZ18Dp39ZpVFjdvu-ojVnRL-guE6dubDjwpPKdSPEBCoDQYIYXISap32DwYV39GNzmkTJW-_Ocezc1NLsjvwbmfmu0s2CnFBD16iJvdukVO32VoBgRjn07uJmbtLyOQbWDLVfXhM9pFx8iFLWxupGd4qXB8x1ijOVwhhNaEGMHtziqz0GWe2ej9TemNGt5wSIY0qQ9P_Z5jKFVC7eEHOToZLXHd371eYBAZYbT0PnLYa0aiPSt3zEfsvJ1tyy_YVxlDjBynBjxRYhwQhfl3MAyAfiN3ftIGI_nieOFLFsMiuauNCK2hSBMpQxIzG3AiD84jW292k4COxiQv4YTkBPs7wxmUqVgwHS-CZRmGhh-UO0uFMOGel3CK3L2UR6IQvuad4BIOJOF4vhpub8UuXyt45pYOsBcdLsYgIznuwrA0gMXpTeDWm2xRMXlSCi7yyAL7gxduhEZKPdqFmrXU4fTQ-XdHTE7-czxf_CM",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-4096",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "mpoLghJJO_qxxDJ8a7szH4JBN_uVaX-izBVulECfJ88p48uoIMpdNYMrlms7Gc25jqld1JZt4dIabLMmXvL-MNNqqf3-FVONC-78MraFW1TbBX9vVPe0KwpCCztt0zK3RnRUPdkGobJW68basFCWEKP7TYhw0amBv1a8aEXyGY54TbYz71fh4VQG14Wk-c-7rUVHWt4gPXqqEYijqJog214jSuXcYPBcwbbVn7rVNDoE0AElLO0SponxMTRedHUhu1sW2zHV7ZN-gvt9ChNVMhV6qkteePTnMN0lUFPgp0VpowVohZl3oOdGslJtQzVEOgl9Th8fhzP5guyr_qTHFQ",
+          "e": "AQAB",
+          "alg": "RS256",
+          "kid": "rs256-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "EC",
+          "x": "7bS7S3hihMwGcSwsPGYPnufHypOgH4E3w0XouWW7XeU",
+          "y": "FGwSxA88tQoSnQEvrZvKKNiUp0pQDsI2LYIYoQ6BYLU",
+          "crv": "P-256",
+          "alg": "ES256",
+          "kid": "es256-1",
+          "use": "sig"
+        }
+      ]
+    },
+    "jwksWithoutAlg": {
+      "keys": [
+        {
+          "crv": "Ed25519",
+          "x": "B34t4393qaSFelB7Voh4ZNpXoqpPUw6UqcOF7F1MTYE",
+          "kty": "OKP",
+          "kid": "ed-1",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "q-e9upwHEox90LJnGpKAn5PIR34JAA5Bvyrr9RFWyCzO6rzr0v6f_XCT357pR6gBLnzKp6ehgf_55EYkQJNAq-sd59QgVlKuVnK3xgUxSMoHVZTQ52NbZwQv-PUZtRh3LSBOyH_KHOw0kfYYJlOLoTm4aEQNXqfVSFoFxy3LYGwWvxtLATC-iOUKwp9n-VgCpOiGq5Siyb3R3yz4DuPK7p_-sswvORKBFrWXBG3CyTLP2gmRr6Kq4cZi1q6B1Lzt-oZj0sDrQgYKTwMn1ClWUTHMxWgkfm04m8x-OcfAF7EKwlgMT1w5U22TUPoCzz7IRFiQAApOI4y5-j83w_xzHQ",
+          "e": "AQAB",
+          "kid": "rs512-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "2__X05hlagNmcrx4Gy7Lo_bgEXlj2-gl8OXeGdNjpQP0yHHXBlJiWBQHisGP8xeiq5wLBtSPrJQg2p1iIruaYWX4x4csNlR_lZbjZj0W9R6lLTVlGkKOumd0hdymxv5jSU8BVVjYFgTXl8y2i7zjRcxICBkZIfEF1_ERol_vKk54C5QsFMhoOS_pflT6wlobeSA8NMZ18Dp39ZpVFjdvu-ojVnRL-guE6dubDjwpPKdSPEBCoDQYIYXISap32DwYV39GNzmkTJW-_Ocezc1NLsjvwbmfmu0s2CnFBD16iJvdukVO32VoBgRjn07uJmbtLyOQbWDLVfXhM9pFx8iFLWxupGd4qXB8x1ijOVwhhNaEGMHtziqz0GWe2ej9TemNGt5wSIY0qQ9P_Z5jKFVC7eEHOToZLXHd371eYBAZYbT0PnLYa0aiPSt3zEfsvJ1tyy_YVxlDjBynBjxRYhwQhfl3MAyAfiN3ftIGI_nieOFLFsMiuauNCK2hSBMpQxIzG3AiD84jW292k4COxiQv4YTkBPs7wxmUqVgwHS-CZRmGhh-UO0uFMOGel3CK3L2UR6IQvuad4BIOJOF4vhpub8UuXyt45pYOsBcdLsYgIznuwrA0gMXpTeDWm2xRMXlSCi7yyAL7gxduhEZKPdqFmrXU4fTQ-XdHTE7-czxf_CM",
+          "e": "AQAB",
+          "kid": "rs512-4096",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "mpoLghJJO_qxxDJ8a7szH4JBN_uVaX-izBVulECfJ88p48uoIMpdNYMrlms7Gc25jqld1JZt4dIabLMmXvL-MNNqqf3-FVONC-78MraFW1TbBX9vVPe0KwpCCztt0zK3RnRUPdkGobJW68basFCWEKP7TYhw0amBv1a8aEXyGY54TbYz71fh4VQG14Wk-c-7rUVHWt4gPXqqEYijqJog214jSuXcYPBcwbbVn7rVNDoE0AElLO0SponxMTRedHUhu1sW2zHV7ZN-gvt9ChNVMhV6qkteePTnMN0lUFPgp0VpowVohZl3oOdGslJtQzVEOgl9Th8fhzP5guyr_qTHFQ",
+          "e": "AQAB",
+          "kid": "rs256-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "EC",
+          "x": "7bS7S3hihMwGcSwsPGYPnufHypOgH4E3w0XouWW7XeU",
+          "y": "FGwSxA88tQoSnQEvrZvKKNiUp0pQDsI2LYIYoQ6BYLU",
+          "crv": "P-256",
+          "kid": "es256-1",
+          "use": "sig"
+        }
+      ]
+    },
+    "jwksWithMlDsa44": {
+      "keys": [
+        {
+          "kty": "AKP",
+          "alg": "ML-DSA-44",
+          "kid": "mldsa44-1",
+          "use": "sig",
+          "pub": "ga8OMYhe3mg-eWICnBc8T2QhPhShaRfgjMjBADvjtE_Ohc3z-9tBGBjVCmMOwwn5F2dn74DAqawlYxj4czsRIXHAccvoYT0227zwcIMdBAl_UuMzVKAReARzs0nPSb_IAhe8w_YWWINQXgT4qK8LvCVaHMMwLeYw1A4TjrtBPLCjz27wzr-2zIgPsNT4FDEj0TBkc60SbnfVH2ZD-fxD7HvpW_B35lWrWl9FLjjCXHbhq5CosChbbyxTLI7eomw0EurO096oRNbgwxwCf7twjNMt6CsBszcsi5Ftb25H5inuzUuHwZoKe1yOBfkXM7MnqBgdxO2Pnv0mH1U4U8nAu1Ndoe6DnBJKQSHd_TpsVrD6Dc9LeWgsK699TSHIOYlxitadTIo0aum_ID9vrWo6rAEtXEAduPQcLhTgxucvrU5CeTXyPIfFeIqzdLgH_bfz2yi12c02uermUPTn8ApaVqnb0roW2WlqV588GfqwhY3bYxGPuYgeFfDMKNwd3o_Vh1NUYnUUrl39pNjIt5yXON8PMMaqsTihtMb6ba-ktthZwMr952FeMhF4ZQOucTIt-2-m_X5FdZ8mzBabT9daoui9YQbf-FyJOryeXHTZMeCPZt7ZrScQw1zGD9Estf07Q3YK7ZE2SZxAgPtMgoVe4aJBUWvvhkopj_Mpc7BVMU8dHeiI06KYfzzwZ-d6mRJVzOjmMN5clU1MHgg2VMm0j54GYupi_kdXjxclxyTBjilfM-_JtoYnfD-0EQOHiFDuydtpEOrDLNMOEnwxbbjs0pnu-mbanaXimYKtY2kPuGJU5KT5UwOCbfM2lE7naQ5aOeSralrKhIeMdIaoi-3FEOtBsGC45epZxb_y1x4anryQ2Nuye8OdAONcbnXWI1nfd_7IRLRiTJPS9JCrgksXryqgrUFjBjvYv6lJhqG8VsnomudO3XJZ6gyGH4AuhPVjhKaUsgials9CiigZsLQlh3FFnB26LSHyFHW3ugju9cJtq2oneWNb9EuWqWyb9xSciVv--OUzmoSLz-jXJH4GtzePlZg7gC_fDnEw_WNOU4gmcLpB93B1DzrvZaaU4K0CoRjSi2H9Xycs_Tp8Fw14saBZe-1uFbxKRnTp3BZoKwDXNFTql4CMUr_xqLZbWbYwrat-H9As7Rl6OHmQkrQiJReadVj6K3Encj4Zbais2L4FWeXMibQXGbaiwMKY7Ow0CRuDM1LovMwriwngIbh04gGON52Ols_YlXrEFZjjrTymRmcLF9LiW7Pw7dfvsG8Mh4t1dZM4HWGJUEaZLbechtgF4UfW8YVsgWnZwzI_-3QQabX-jTJ5fiOMs6Cj-_qhlJZZBhMbmF3ppki9xpw_f8RrJjl2jmVxrfSui-Arna-ydNRPvRA8GNdyzF9VgEdWTktINdRbvw-KUPQgxCpGXwaDJ0STpbu2cG-FYB0PEUrVevnyxgVIZnskXx1uQJ4x7NBsNo87kegKczXBcxMyCNFL8oWXSb3u1U3NRra3WsHnrEIAm3s1lHIynRkJTPzOyPf_OLniJYkDSNDTU_hwGLBibsFylTUE6luc-b7Njr-UA1d8-xC6haiDR_gzas4zUDNWXm3p_UuwLmJGdFYNcWftETjnJ8O-aklZVBvRzEFK6VF4f5GkncyD2XWRwS5oL5XZODd2J1DEExvYyTNIIYRtIH_UkNz0x2Pb9yxEoD5VMbKlCEKjXZjVU_OtJ8gTjQYavfUflWWLQ_QVxqSQZg"
+        }
+      ]
+    },
+    "jwksWithMlDsa44AndEdDSA": {
+      "keys": [
+        {
+          "kty": "AKP",
+          "alg": "ML-DSA-44",
+          "kid": "mldsa44-1",
+          "use": "sig",
+          "pub": "ga8OMYhe3mg-eWICnBc8T2QhPhShaRfgjMjBADvjtE_Ohc3z-9tBGBjVCmMOwwn5F2dn74DAqawlYxj4czsRIXHAccvoYT0227zwcIMdBAl_UuMzVKAReARzs0nPSb_IAhe8w_YWWINQXgT4qK8LvCVaHMMwLeYw1A4TjrtBPLCjz27wzr-2zIgPsNT4FDEj0TBkc60SbnfVH2ZD-fxD7HvpW_B35lWrWl9FLjjCXHbhq5CosChbbyxTLI7eomw0EurO096oRNbgwxwCf7twjNMt6CsBszcsi5Ftb25H5inuzUuHwZoKe1yOBfkXM7MnqBgdxO2Pnv0mH1U4U8nAu1Ndoe6DnBJKQSHd_TpsVrD6Dc9LeWgsK699TSHIOYlxitadTIo0aum_ID9vrWo6rAEtXEAduPQcLhTgxucvrU5CeTXyPIfFeIqzdLgH_bfz2yi12c02uermUPTn8ApaVqnb0roW2WlqV588GfqwhY3bYxGPuYgeFfDMKNwd3o_Vh1NUYnUUrl39pNjIt5yXON8PMMaqsTihtMb6ba-ktthZwMr952FeMhF4ZQOucTIt-2-m_X5FdZ8mzBabT9daoui9YQbf-FyJOryeXHTZMeCPZt7ZrScQw1zGD9Estf07Q3YK7ZE2SZxAgPtMgoVe4aJBUWvvhkopj_Mpc7BVMU8dHeiI06KYfzzwZ-d6mRJVzOjmMN5clU1MHgg2VMm0j54GYupi_kdXjxclxyTBjilfM-_JtoYnfD-0EQOHiFDuydtpEOrDLNMOEnwxbbjs0pnu-mbanaXimYKtY2kPuGJU5KT5UwOCbfM2lE7naQ5aOeSralrKhIeMdIaoi-3FEOtBsGC45epZxb_y1x4anryQ2Nuye8OdAONcbnXWI1nfd_7IRLRiTJPS9JCrgksXryqgrUFjBjvYv6lJhqG8VsnomudO3XJZ6gyGH4AuhPVjhKaUsgials9CiigZsLQlh3FFnB26LSHyFHW3ugju9cJtq2oneWNb9EuWqWyb9xSciVv--OUzmoSLz-jXJH4GtzePlZg7gC_fDnEw_WNOU4gmcLpB93B1DzrvZaaU4K0CoRjSi2H9Xycs_Tp8Fw14saBZe-1uFbxKRnTp3BZoKwDXNFTql4CMUr_xqLZbWbYwrat-H9As7Rl6OHmQkrQiJReadVj6K3Encj4Zbais2L4FWeXMibQXGbaiwMKY7Ow0CRuDM1LovMwriwngIbh04gGON52Ols_YlXrEFZjjrTymRmcLF9LiW7Pw7dfvsG8Mh4t1dZM4HWGJUEaZLbechtgF4UfW8YVsgWnZwzI_-3QQabX-jTJ5fiOMs6Cj-_qhlJZZBhMbmF3ppki9xpw_f8RrJjl2jmVxrfSui-Arna-ydNRPvRA8GNdyzF9VgEdWTktINdRbvw-KUPQgxCpGXwaDJ0STpbu2cG-FYB0PEUrVevnyxgVIZnskXx1uQJ4x7NBsNo87kegKczXBcxMyCNFL8oWXSb3u1U3NRra3WsHnrEIAm3s1lHIynRkJTPzOyPf_OLniJYkDSNDTU_hwGLBibsFylTUE6luc-b7Njr-UA1d8-xC6haiDR_gzas4zUDNWXm3p_UuwLmJGdFYNcWftETjnJ8O-aklZVBvRzEFK6VF4f5GkncyD2XWRwS5oL5XZODd2J1DEExvYyTNIIYRtIH_UkNz0x2Pb9yxEoD5VMbKlCEKjXZjVU_OtJ8gTjQYavfUflWWLQ_QVxqSQZg"
+        },
+        {
+          "crv": "Ed25519",
+          "x": "B34t4393qaSFelB7Voh4ZNpXoqpPUw6UqcOF7F1MTYE",
+          "kty": "OKP",
+          "alg": "EdDSA",
+          "kid": "ed-1",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "q-e9upwHEox90LJnGpKAn5PIR34JAA5Bvyrr9RFWyCzO6rzr0v6f_XCT357pR6gBLnzKp6ehgf_55EYkQJNAq-sd59QgVlKuVnK3xgUxSMoHVZTQ52NbZwQv-PUZtRh3LSBOyH_KHOw0kfYYJlOLoTm4aEQNXqfVSFoFxy3LYGwWvxtLATC-iOUKwp9n-VgCpOiGq5Siyb3R3yz4DuPK7p_-sswvORKBFrWXBG3CyTLP2gmRr6Kq4cZi1q6B1Lzt-oZj0sDrQgYKTwMn1ClWUTHMxWgkfm04m8x-OcfAF7EKwlgMT1w5U22TUPoCzz7IRFiQAApOI4y5-j83w_xzHQ",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "2__X05hlagNmcrx4Gy7Lo_bgEXlj2-gl8OXeGdNjpQP0yHHXBlJiWBQHisGP8xeiq5wLBtSPrJQg2p1iIruaYWX4x4csNlR_lZbjZj0W9R6lLTVlGkKOumd0hdymxv5jSU8BVVjYFgTXl8y2i7zjRcxICBkZIfEF1_ERol_vKk54C5QsFMhoOS_pflT6wlobeSA8NMZ18Dp39ZpVFjdvu-ojVnRL-guE6dubDjwpPKdSPEBCoDQYIYXISap32DwYV39GNzmkTJW-_Ocezc1NLsjvwbmfmu0s2CnFBD16iJvdukVO32VoBgRjn07uJmbtLyOQbWDLVfXhM9pFx8iFLWxupGd4qXB8x1ijOVwhhNaEGMHtziqz0GWe2ej9TemNGt5wSIY0qQ9P_Z5jKFVC7eEHOToZLXHd371eYBAZYbT0PnLYa0aiPSt3zEfsvJ1tyy_YVxlDjBynBjxRYhwQhfl3MAyAfiN3ftIGI_nieOFLFsMiuauNCK2hSBMpQxIzG3AiD84jW292k4COxiQv4YTkBPs7wxmUqVgwHS-CZRmGhh-UO0uFMOGel3CK3L2UR6IQvuad4BIOJOF4vhpub8UuXyt45pYOsBcdLsYgIznuwrA0gMXpTeDWm2xRMXlSCi7yyAL7gxduhEZKPdqFmrXU4fTQ-XdHTE7-czxf_CM",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-4096",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "mpoLghJJO_qxxDJ8a7szH4JBN_uVaX-izBVulECfJ88p48uoIMpdNYMrlms7Gc25jqld1JZt4dIabLMmXvL-MNNqqf3-FVONC-78MraFW1TbBX9vVPe0KwpCCztt0zK3RnRUPdkGobJW68basFCWEKP7TYhw0amBv1a8aEXyGY54TbYz71fh4VQG14Wk-c-7rUVHWt4gPXqqEYijqJog214jSuXcYPBcwbbVn7rVNDoE0AElLO0SponxMTRedHUhu1sW2zHV7ZN-gvt9ChNVMhV6qkteePTnMN0lUFPgp0VpowVohZl3oOdGslJtQzVEOgl9Th8fhzP5guyr_qTHFQ",
+          "e": "AQAB",
+          "alg": "RS256",
+          "kid": "rs256-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "EC",
+          "x": "7bS7S3hihMwGcSwsPGYPnufHypOgH4E3w0XouWW7XeU",
+          "y": "FGwSxA88tQoSnQEvrZvKKNiUp0pQDsI2LYIYoQ6BYLU",
+          "crv": "P-256",
+          "alg": "ES256",
+          "kid": "es256-1",
+          "use": "sig"
+        }
+      ]
+    },
+    "jwksWithUnknownKeyType": {
+      "keys": [
+        {
+          "kty": "XYZ",
+          "alg": "XYZ-1",
+          "kid": "unknown-kty-1",
+          "use": "sig",
+          "foo": "bar"
+        },
+        {
+          "crv": "Ed25519",
+          "x": "B34t4393qaSFelB7Voh4ZNpXoqpPUw6UqcOF7F1MTYE",
+          "kty": "OKP",
+          "alg": "EdDSA",
+          "kid": "ed-1",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "q-e9upwHEox90LJnGpKAn5PIR34JAA5Bvyrr9RFWyCzO6rzr0v6f_XCT357pR6gBLnzKp6ehgf_55EYkQJNAq-sd59QgVlKuVnK3xgUxSMoHVZTQ52NbZwQv-PUZtRh3LSBOyH_KHOw0kfYYJlOLoTm4aEQNXqfVSFoFxy3LYGwWvxtLATC-iOUKwp9n-VgCpOiGq5Siyb3R3yz4DuPK7p_-sswvORKBFrWXBG3CyTLP2gmRr6Kq4cZi1q6B1Lzt-oZj0sDrQgYKTwMn1ClWUTHMxWgkfm04m8x-OcfAF7EKwlgMT1w5U22TUPoCzz7IRFiQAApOI4y5-j83w_xzHQ",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "2__X05hlagNmcrx4Gy7Lo_bgEXlj2-gl8OXeGdNjpQP0yHHXBlJiWBQHisGP8xeiq5wLBtSPrJQg2p1iIruaYWX4x4csNlR_lZbjZj0W9R6lLTVlGkKOumd0hdymxv5jSU8BVVjYFgTXl8y2i7zjRcxICBkZIfEF1_ERol_vKk54C5QsFMhoOS_pflT6wlobeSA8NMZ18Dp39ZpVFjdvu-ojVnRL-guE6dubDjwpPKdSPEBCoDQYIYXISap32DwYV39GNzmkTJW-_Ocezc1NLsjvwbmfmu0s2CnFBD16iJvdukVO32VoBgRjn07uJmbtLyOQbWDLVfXhM9pFx8iFLWxupGd4qXB8x1ijOVwhhNaEGMHtziqz0GWe2ej9TemNGt5wSIY0qQ9P_Z5jKFVC7eEHOToZLXHd371eYBAZYbT0PnLYa0aiPSt3zEfsvJ1tyy_YVxlDjBynBjxRYhwQhfl3MAyAfiN3ftIGI_nieOFLFsMiuauNCK2hSBMpQxIzG3AiD84jW292k4COxiQv4YTkBPs7wxmUqVgwHS-CZRmGhh-UO0uFMOGel3CK3L2UR6IQvuad4BIOJOF4vhpub8UuXyt45pYOsBcdLsYgIznuwrA0gMXpTeDWm2xRMXlSCi7yyAL7gxduhEZKPdqFmrXU4fTQ-XdHTE7-czxf_CM",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-4096",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "mpoLghJJO_qxxDJ8a7szH4JBN_uVaX-izBVulECfJ88p48uoIMpdNYMrlms7Gc25jqld1JZt4dIabLMmXvL-MNNqqf3-FVONC-78MraFW1TbBX9vVPe0KwpCCztt0zK3RnRUPdkGobJW68basFCWEKP7TYhw0amBv1a8aEXyGY54TbYz71fh4VQG14Wk-c-7rUVHWt4gPXqqEYijqJog214jSuXcYPBcwbbVn7rVNDoE0AElLO0SponxMTRedHUhu1sW2zHV7ZN-gvt9ChNVMhV6qkteePTnMN0lUFPgp0VpowVohZl3oOdGslJtQzVEOgl9Th8fhzP5guyr_qTHFQ",
+          "e": "AQAB",
+          "alg": "RS256",
+          "kid": "rs256-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "EC",
+          "x": "7bS7S3hihMwGcSwsPGYPnufHypOgH4E3w0XouWW7XeU",
+          "y": "FGwSxA88tQoSnQEvrZvKKNiUp0pQDsI2LYIYoQ6BYLU",
+          "crv": "P-256",
+          "alg": "ES256",
+          "kid": "es256-1",
+          "use": "sig"
+        }
+      ]
+    },
+    "jwksWithNonStringMembers": {
+      "keys": [
+        {
+          "crv": "Ed25519",
+          "x": "B34t4393qaSFelB7Voh4ZNpXoqpPUw6UqcOF7F1MTYE",
+          "kty": "OKP",
+          "alg": "EdDSA",
+          "kid": "ed-1",
+          "use": "sig",
+          "key_ops": [
+            "verify"
+          ],
+          "ext": true
+        },
+        {
+          "kty": "RSA",
+          "n": "q-e9upwHEox90LJnGpKAn5PIR34JAA5Bvyrr9RFWyCzO6rzr0v6f_XCT357pR6gBLnzKp6ehgf_55EYkQJNAq-sd59QgVlKuVnK3xgUxSMoHVZTQ52NbZwQv-PUZtRh3LSBOyH_KHOw0kfYYJlOLoTm4aEQNXqfVSFoFxy3LYGwWvxtLATC-iOUKwp9n-VgCpOiGq5Siyb3R3yz4DuPK7p_-sswvORKBFrWXBG3CyTLP2gmRr6Kq4cZi1q6B1Lzt-oZj0sDrQgYKTwMn1ClWUTHMxWgkfm04m8x-OcfAF7EKwlgMT1w5U22TUPoCzz7IRFiQAApOI4y5-j83w_xzHQ",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "2__X05hlagNmcrx4Gy7Lo_bgEXlj2-gl8OXeGdNjpQP0yHHXBlJiWBQHisGP8xeiq5wLBtSPrJQg2p1iIruaYWX4x4csNlR_lZbjZj0W9R6lLTVlGkKOumd0hdymxv5jSU8BVVjYFgTXl8y2i7zjRcxICBkZIfEF1_ERol_vKk54C5QsFMhoOS_pflT6wlobeSA8NMZ18Dp39ZpVFjdvu-ojVnRL-guE6dubDjwpPKdSPEBCoDQYIYXISap32DwYV39GNzmkTJW-_Ocezc1NLsjvwbmfmu0s2CnFBD16iJvdukVO32VoBgRjn07uJmbtLyOQbWDLVfXhM9pFx8iFLWxupGd4qXB8x1ijOVwhhNaEGMHtziqz0GWe2ej9TemNGt5wSIY0qQ9P_Z5jKFVC7eEHOToZLXHd371eYBAZYbT0PnLYa0aiPSt3zEfsvJ1tyy_YVxlDjBynBjxRYhwQhfl3MAyAfiN3ftIGI_nieOFLFsMiuauNCK2hSBMpQxIzG3AiD84jW292k4COxiQv4YTkBPs7wxmUqVgwHS-CZRmGhh-UO0uFMOGel3CK3L2UR6IQvuad4BIOJOF4vhpub8UuXyt45pYOsBcdLsYgIznuwrA0gMXpTeDWm2xRMXlSCi7yyAL7gxduhEZKPdqFmrXU4fTQ-XdHTE7-czxf_CM",
+          "e": "AQAB",
+          "alg": "RS512",
+          "kid": "rs512-4096",
+          "use": "sig"
+        },
+        {
+          "kty": "RSA",
+          "n": "mpoLghJJO_qxxDJ8a7szH4JBN_uVaX-izBVulECfJ88p48uoIMpdNYMrlms7Gc25jqld1JZt4dIabLMmXvL-MNNqqf3-FVONC-78MraFW1TbBX9vVPe0KwpCCztt0zK3RnRUPdkGobJW68basFCWEKP7TYhw0amBv1a8aEXyGY54TbYz71fh4VQG14Wk-c-7rUVHWt4gPXqqEYijqJog214jSuXcYPBcwbbVn7rVNDoE0AElLO0SponxMTRedHUhu1sW2zHV7ZN-gvt9ChNVMhV6qkteePTnMN0lUFPgp0VpowVohZl3oOdGslJtQzVEOgl9Th8fhzP5guyr_qTHFQ",
+          "e": "AQAB",
+          "alg": "RS256",
+          "kid": "rs256-2048",
+          "use": "sig"
+        },
+        {
+          "kty": "EC",
+          "x": "7bS7S3hihMwGcSwsPGYPnufHypOgH4E3w0XouWW7XeU",
+          "y": "FGwSxA88tQoSnQEvrZvKKNiUp0pQDsI2LYIYoQ6BYLU",
+          "crv": "P-256",
+          "alg": "ES256",
+          "kid": "es256-1",
+          "use": "sig"
+        }
+      ]
+    },
+    "serviceClientJwks": {
+      "keys": [
+        {
+          "crv": "Ed25519",
+          "x": "WNgnHTyCLzwXoYv4IUfnRuIpCWeKf71g0Xr6zlhW-XE",
+          "kty": "OKP",
+          "alg": "EdDSA",
+          "kid": "sc-ed-1",
+          "use": "sig"
+        }
+      ]
+    }
+  },
+  "serviceClientAccessKey": {
+    "description": "Ed25519 service client access key in the current format clientId.keyId.accountId.base64Pkcs8Der. Test only secret, it only signs against the fixture JWKS.",
+    "accessKey": "sc_fixture.sc-ed-1.acc_fixture.MC4CAQAwBQYDK2VwBCIEIOsvz8HPYJKU1zQ9JVXzGVIbh0icrQL+RgcWz1qPa+AU",
+    "clientId": "sc_fixture",
+    "keyId": "sc-ed-1",
+    "accountId": "acc_fixture",
+    "audience": "acc_fixture.accounts.authress.io",
+    "publicJwk": {
+      "crv": "Ed25519",
+      "x": "WNgnHTyCLzwXoYv4IUfnRuIpCWeKf71g0Xr6zlhW-XE",
+      "kty": "OKP",
+      "alg": "EdDSA",
+      "kid": "sc-ed-1",
+      "use": "sig"
+    }
+  }
+}
