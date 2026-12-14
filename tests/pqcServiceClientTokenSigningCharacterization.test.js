@@ -14,7 +14,7 @@ const FIXED_NOW_MS = Date.UTC(2030, 0, 1, 0, 0, 0);
 const FIXED_NOW_SECONDS = FIXED_NOW_MS / 1000;
 const ONE_DAY_SECONDS = 60 * 60 * 24;
 
-const decodeParts = (token) => {
+const decodeParts = token => {
   const [header, payload] = token.split('.').slice(0, 2).map(part => JSON.parse(base64url.decode(part)));
   return { header, payload, segments: token.split('.') };
 };
@@ -140,7 +140,7 @@ describe('pqc phase 0: kmsServiceClientTokenProvider.js current signing behavior
     sendStub = sandbox.stub(KMSClient.prototype, 'send').resolves({ Signature: mockedSignature });
   });
 
-  const createProvider = (authressCustomDomain) => {
+  const createProvider = authressCustomDomain => {
     const provider = new KmsServiceClientTokenProvider({ kmsKeyArn, clientId, keyId, authressAccountId: accountId });
     provider.authressCustomDomain = authressCustomDomain;
     return provider;

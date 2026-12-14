@@ -12,23 +12,23 @@ const loadFreshVerifier = () => {
   return require(verifierPath);
 };
 
-const createHttpClient = (jwksVariantName) => {
+const createHttpClient = jwksVariantName => {
   const requestedUrls = [];
   return {
     requestedUrls,
     baseUrl: fixtures.customDomain,
-    get: async (url) => {
+    get(url) {
       requestedUrls.push(url);
       const urlWithoutQuery = url.split('?')[0];
       if (urlWithoutQuery !== fixtures.jwksUrls.account && urlWithoutQuery !== fixtures.jwksUrls.serviceClient) {
-        throw new Error(`Unexpected JWKS url requested: ${url}`);
+        return Promise.reject(new Error(`Unexpected JWKS url requested: ${url}`));
       }
-      return { data: JSON.parse(JSON.stringify(fixtures.jwks[jwksVariantName])), status: 200, headers: {} };
+      return Promise.resolve({ data: JSON.parse(JSON.stringify(fixtures.jwks[jwksVariantName])), status: 200, headers: {} });
     }
   };
 };
 
-const verify = async (fixtureToken) => {
+const verify = async fixtureToken => {
   const httpClient = createHttpClient(fixtureToken.jwks);
   const verifier = loadFreshVerifier();
   try {
@@ -40,8 +40,8 @@ const verify = async (fixtureToken) => {
 };
 
 const ACCEPTED = { accepted: true };
-const rejected = (message) => ({ accepted: false, message });
-const willChangeInPhase1 = (expectation) => ({ ...expectation, willChangeInPhase1: true });
+const rejected = message => ({ accepted: false, message });
+const willChangeInPhase1 = expectation => ({ ...expectation, willChangeInPhase1: true });
 
 const ALG_NOT_ALLOWED = 'Unauthorized: "alg" (Algorithm) Header Parameter value not allowed';
 
