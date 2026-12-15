@@ -55,6 +55,7 @@ const UnauthorizedError = require('./src/unauthorizedError');
 const AuthressHttpError = require('./src/apiError');
 const ClientNotAuthorizedToCheckPermissionError = require('./src/clientNotAuthorizedError');
 const TokenVerificationError = require('./src/tokenVerificationError');
+const UnsupportedAlgorithmError = require('./src/unsupportedAlgorithmError');
 
 const { Invite } = require('./src/invites/dtos');
 const { Connection, ConnectionData } = require('./src/connections/dtos');
@@ -77,7 +78,7 @@ const ResourcePermissionsObject = Object.freeze({
 module.exports = {
   AuthressClient, ServiceClientTokenProvider, KmsServiceClientTokenProvider,
   UnauthorizedError, AuthressHttpError, ClientNotAuthorizedToCheckPermissionError,
-  TokenVerifier, TokenVerificationError,
+  TokenVerifier, TokenVerificationError, UnsupportedAlgorithmError,
   Invite, Connection, ConnectionData, GetUserResourcesParams,
   AccessRecord, ResourcePermissionsObject
 };

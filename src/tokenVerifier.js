@@ -6,6 +6,7 @@ const { URL } = require('url');
 const AuthressHttpError = require('./apiError');
 const ServiceClientTokenProvider = require('./serviceClientTokenProvider');
 const TokenVerificationError = require('./tokenVerificationError');
+const UnsupportedAlgorithmError = require('./unsupportedAlgorithmError');
 const { sanitizeUrl } = require('./util');
 const packageInfo = require('../package.json');
 
@@ -53,8 +54,18 @@ function decode(token) {
 
 async function getPublicKey(httpClient, jwkKeyListUrl, kid) {
   const getKeyUnCached = async () => {
-    const result = await httpClient.get(jwkKeyListUrl, { Authorization: undefined });
-    const jwk = result.data.keys.find(key => key.kid === kid);
+    let result;
+    try {
+      result = await httpClient.get(jwkKeyListUrl, { Authorization: undefined });
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new TokenVerificationError('Unauthorized: The JWKS could not be read');
+      }
+      throw error;
+    }
+    const keys = Array.isArray(result?.data?.keys) ? result.data.keys : [];
+    // Authress adds new key types to the JWKS over time, so only the entry matching the kid is ever interpreted.
+    const jwk = keys.find(key => key && typeof key === 'object' && typeof key.kid === 'string' && key.kid === kid);
     if (jwk) {
       return jwk;
     }
@@ -81,6 +92,24 @@ async function getPublicKey(httpClient, jwkKeyListUrl, kid) {
 
   return keyMap[hashKey].asyncKey;
 }
+
+/**
+ * The algorithm always comes from the JWK, the token header never selects it. A JWK without an alg uses the Authress default for its key type.
+ */
+function resolveAlgorithm(jwk) {
+  if (typeof jwk.alg === 'string' && jwk.alg) {
+    return jwk.alg;
+  }
+  if (jwk.kty === 'OKP' && jwk.crv === 'Ed25519') {
+    return 'EdDSA';
+  }
+  if (jwk.kty === 'RSA') {
+    return 'RS512';
+  }
+  return null;
+}
+
+const keyTypeOfSupportedAlgorithm = { EdDSA: 'OKP', RS512: 'RSA' };
 
 function getSanitizedIssuerUrl(rawUrlString) {
   let sanitizedUrl = rawUrlString;
@@ -155,8 +184,13 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
 
   const key = options.expectedPublicKey || await getPublicKey(httpClient, jwkKeyListUrl, kid);
 
+  const algorithm = resolveAlgorithm(key);
+  if (!keyTypeOfSupportedAlgorithm[algorithm] || keyTypeOfSupportedAlgorithm[algorithm] !== key.kty) {
+    throw new UnsupportedAlgorithmError(algorithm, key.kty);
+  }
+
   try {
-    const verifiedToken = await jwtVerify(authenticationToken, await importJWK(key), { algorithms: ['EdDSA', 'RS512'], issuer, ...options.verifierOptions });
+    const verifiedToken = await jwtVerify(authenticationToken, await importJWK(key, algorithm), { algorithms: [algorithm], issuer, ...options.verifierOptions });
     return verifiedToken.payload;
   } catch (verifierError) {
     throw new TokenVerificationError(`Unauthorized: ${verifierError.message}`);

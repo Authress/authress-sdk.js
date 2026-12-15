@@ -1315,3 +1315,13 @@ export class ClientNotAuthorizedToCheckPermissionError extends AuthressHttpError
  * @summary Thrown when the user access token is invalid.
 */
 export class TokenVerificationError extends Error {}
+
+/**
+ * UnsupportedAlgorithmError
+ * @export
+ * @summary Thrown when the token was signed by a key whose algorithm this SDK version does not verify. The user must be treated as unauthorized; upgrading the SDK adds newer algorithms.
+*/
+export class UnsupportedAlgorithmError extends TokenVerificationError {
+  /** The algorithm resolved from the JWK, or null when the key type has no default algorithm. */
+  algorithm: string | null;
+}
