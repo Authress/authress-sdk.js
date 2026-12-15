@@ -66,7 +66,18 @@ const expectedAccountTokenOutcomes = {
   // The header alg is never compared to the JWK alg. This token is only rejected because the Ed25519 key is the wrong key type for RS512.
   headerAlgDiffersFromJwkAlg: willChangeInPhase1(rejected('Unauthorized: Invalid key for this operation, its asymmetricKeyType must be rsa')),
   headerAlgRS256ForRS512Key: willChangeInPhase1(rejected(ALG_NOT_ALLOWED)),
-  algNoneUnsigned: rejected(ALG_NOT_ALLOWED)
+  algNoneUnsigned: rejected(ALG_NOT_ALLOWED),
+  validES384: willChangeInPhase1(rejected(ALG_NOT_ALLOWED)),
+  validES512: willChangeInPhase1(rejected(ALG_NOT_ALLOWED)),
+  validES384WhenJwkHasNoAlg: willChangeInPhase1(rejected(ALG_NOT_ALLOWED)),
+  validES512WhenJwkHasNoAlg: willChangeInPhase1(rejected(ALG_NOT_ALLOWED)),
+  validMlDsa65: willChangeInPhase1(rejected('Unauthorized: Unsupported "kty" (Key Type) Parameter value')),
+  validMlDsa87: willChangeInPhase1(rejected('Unauthorized: Unsupported "kty" (Key Type) Parameter value')),
+  validRS512With1024BitKey: rejected('Unauthorized: RS512 requires key modulusLength to be 2048 bits or larger'),
+  validRS512With3072BitKey: ACCEPTED,
+  validRS512With8192BitKey: ACCEPTED,
+  validRS512With8200BitKey: willChangeInPhase1(ACCEPTED),
+  validRS256With3072BitKey: willChangeInPhase1(rejected(ALG_NOT_ALLOWED))
 };
 
 const expectedServiceClientTokenOutcomes = {
