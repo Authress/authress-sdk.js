@@ -118,10 +118,23 @@ function resolveAlgorithm(jwk) {
 
 const keyOfSupportedAlgorithm = {
   EdDSA: { kty: 'OKP', crv: 'Ed25519' },
+  RS256: { kty: 'RSA' },
   RS512: { kty: 'RSA' },
   ES384: { kty: 'EC', crv: 'P-384' },
   ES512: { kty: 'EC', crv: 'P-521' }
 };
+
+const MINIMUM_RSA_MODULUS_BITS = 2048;
+const MAXIMUM_RSA_MODULUS_BITS = 8192;
+
+function rsaModulusBits(jwk) {
+  const modulus = typeof jwk.n === 'string' ? base64url.toBuffer(jwk.n) : [];
+  const firstNonZero = modulus.findIndex(byte => byte !== 0);
+  if (firstNonZero === -1) {
+    return 0;
+  }
+  return (modulus.length - firstNonZero - 1) * 8 + modulus[firstNonZero].toString(2).length;
+}
 
 function isSupported(algorithm, jwk) {
   const expected = Object.prototype.hasOwnProperty.call(keyOfSupportedAlgorithm, algorithm) && keyOfSupportedAlgorithm[algorithm];
@@ -204,6 +217,13 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
   const algorithm = resolveAlgorithm(key);
   if (!isSupported(algorithm, key)) {
     throw new UnsupportedAlgorithmError(algorithm, key.kty);
+  }
+
+  if (key.kty === 'RSA') {
+    const modulusBits = rsaModulusBits(key);
+    if (modulusBits < MINIMUM_RSA_MODULUS_BITS || modulusBits > MAXIMUM_RSA_MODULUS_BITS) {
+      throw new TokenVerificationError(`Unauthorized: RSA key size ${modulusBits} bits is outside ${MINIMUM_RSA_MODULUS_BITS} to ${MAXIMUM_RSA_MODULUS_BITS}`);
+    }
   }
 
   try {

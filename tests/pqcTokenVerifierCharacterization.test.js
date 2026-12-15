@@ -51,7 +51,7 @@ const expectedAccountTokenOutcomes = {
   validEdDSA: ACCEPTED,
   validRS512With2048BitKey: ACCEPTED,
   validRS512With4096BitKey: ACCEPTED,
-  validRS256With2048BitKey: willChangeInPhase(2, unsupported('RS256', 'RSA')),
+  validRS256With2048BitKey: ACCEPTED,
   validES256: unsupported('ES256', 'EC'),
   validMlDsa44: willChangeInPhase(4, unsupported('ML-DSA-44', 'AKP')),
   validEdDSAWhenJwkHasNoAlg: ACCEPTED,
@@ -74,11 +74,11 @@ const expectedAccountTokenOutcomes = {
   validES512WhenJwkHasNoAlg: ACCEPTED,
   validMlDsa65: willChangeInPhase(4, unsupported('ML-DSA-65', 'AKP')),
   validMlDsa87: willChangeInPhase(4, unsupported('ML-DSA-87', 'AKP')),
-  validRS512With1024BitKey: rejected('Unauthorized: RS512 requires key modulusLength to be 2048 bits or larger'),
+  validRS512With1024BitKey: rejected('Unauthorized: RSA key size 1024 bits is outside 2048 to 8192'),
   validRS512With3072BitKey: ACCEPTED,
   validRS512With8192BitKey: ACCEPTED,
-  validRS512With8200BitKey: willChangeInPhase(2, ACCEPTED),
-  validRS256With3072BitKey: willChangeInPhase(2, unsupported('RS256', 'RSA'))
+  validRS512With8200BitKey: rejected('Unauthorized: RSA key size 8200 bits is outside 2048 to 8192'),
+  validRS256With3072BitKey: ACCEPTED
 };
 
 const expectedServiceClientTokenOutcomes = {
