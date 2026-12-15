@@ -68,10 +68,10 @@ const expectedAccountTokenOutcomes = {
   headerAlgDiffersFromJwkAlg: rejected(ALG_NOT_ALLOWED),
   headerAlgRS256ForRS512Key: rejected(ALG_NOT_ALLOWED),
   algNoneUnsigned: rejected(ALG_NOT_ALLOWED),
-  validES384: willChangeInPhase(1, unsupported('ES384', 'EC')),
-  validES512: willChangeInPhase(1, unsupported('ES512', 'EC')),
-  validES384WhenJwkHasNoAlg: willChangeInPhase(1, unsupported(null, 'EC')),
-  validES512WhenJwkHasNoAlg: willChangeInPhase(1, unsupported(null, 'EC')),
+  validES384: ACCEPTED,
+  validES512: ACCEPTED,
+  validES384WhenJwkHasNoAlg: ACCEPTED,
+  validES512WhenJwkHasNoAlg: ACCEPTED,
   validMlDsa65: willChangeInPhase(4, unsupported('ML-DSA-65', 'AKP')),
   validMlDsa87: willChangeInPhase(4, unsupported('ML-DSA-87', 'AKP')),
   validRS512With1024BitKey: rejected('Unauthorized: RS512 requires key modulusLength to be 2048 bits or larger'),
@@ -169,6 +169,20 @@ describe('pqc phase 0: tokenVerifier.js current behavior', () => {
       const { error } = await verifyWithJwks(fixtures.tokens.validEdDSA.token, { keys: [{ ...edKey, alg: 'RS512' }] });
       expect(error).to.be.instanceOf(UnsupportedAlgorithmError);
       expect(error.message).to.eql("Unauthorized: Unsupported algorithm 'RS512' for key type 'OKP'");
+    }, TEST_TIMEOUT_MS);
+
+    it('rejects an EC key whose declared alg does not match its curve as unsupported', async () => {
+      const es384Key = fixtures.jwks.jwksEcWithAlg.keys.find(key => key.kid === 'es384-1');
+      const { error } = await verifyWithJwks(fixtures.tokens.validES384.token, { keys: [{ ...es384Key, alg: 'ES512' }] });
+      expect(error).to.be.instanceOf(UnsupportedAlgorithmError);
+      expect(error.message).to.eql("Unauthorized: Unsupported algorithm 'ES512' for key type 'EC'");
+    }, TEST_TIMEOUT_MS);
+
+    it('rejects a P-256 key without an alg as unsupported because P-256 has no default', async () => {
+      const es256Key = fixtures.jwks.jwksAllWithAlg.keys.find(key => key.kid === 'es256-1');
+      const { error } = await verifyWithJwks(fixtures.tokens.validES256.token, { keys: [{ ...es256Key, alg: undefined }] });
+      expect(error).to.be.instanceOf(UnsupportedAlgorithmError);
+      expect(error.algorithm).to.eql(null);
     }, TEST_TIMEOUT_MS);
 
     it('rejects a matching key with an unknown key type and no alg as unsupported', async () => {

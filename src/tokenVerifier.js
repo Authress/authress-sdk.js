@@ -106,10 +106,27 @@ function resolveAlgorithm(jwk) {
   if (jwk.kty === 'RSA') {
     return 'RS512';
   }
+  // P-256 has no default, ES256 is not verified.
+  if (jwk.kty === 'EC' && jwk.crv === 'P-384') {
+    return 'ES384';
+  }
+  if (jwk.kty === 'EC' && jwk.crv === 'P-521') {
+    return 'ES512';
+  }
   return null;
 }
 
-const keyTypeOfSupportedAlgorithm = { EdDSA: 'OKP', RS512: 'RSA' };
+const keyOfSupportedAlgorithm = {
+  EdDSA: { kty: 'OKP', crv: 'Ed25519' },
+  RS512: { kty: 'RSA' },
+  ES384: { kty: 'EC', crv: 'P-384' },
+  ES512: { kty: 'EC', crv: 'P-521' }
+};
+
+function isSupported(algorithm, jwk) {
+  const expected = Object.prototype.hasOwnProperty.call(keyOfSupportedAlgorithm, algorithm) && keyOfSupportedAlgorithm[algorithm];
+  return !!expected && expected.kty === jwk.kty && (!expected.crv || expected.crv === jwk.crv);
+}
 
 function getSanitizedIssuerUrl(rawUrlString) {
   let sanitizedUrl = rawUrlString;
@@ -185,7 +202,7 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
   const key = options.expectedPublicKey || await getPublicKey(httpClient, jwkKeyListUrl, kid);
 
   const algorithm = resolveAlgorithm(key);
-  if (!keyTypeOfSupportedAlgorithm[algorithm] || keyTypeOfSupportedAlgorithm[algorithm] !== key.kty) {
+  if (!isSupported(algorithm, key)) {
     throw new UnsupportedAlgorithmError(algorithm, key.kty);
   }
 
