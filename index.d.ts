@@ -282,6 +282,18 @@ export interface ClientAccessKey {
      */
     generationDate?: string;
     /**
+     * Specify a public key on access key creation to bring your own private key. When left blank, Authress generates the key pair and returns the private key in the `accessKey`. The DER-encoded SPKI public key as a base64 string.
+     * @type {string}
+     * @memberof ClientAccessKey
+     */
+    publicKey?: string;
+    /**
+     * The signing algorithm of the key. Keys that Authress generates are always EdDSA. An uploaded `publicKey` without an algorithm is determined from the key: Ed25519 keys are EdDSA and RSA keys are RS512.
+     * @type {string}
+     * @memberof ClientAccessKey
+     */
+    algorithm?: 'EdDSA' | 'RS512';
+    /**
      * An encoded access key which contains identifying information for client access token creation. For direct use with the Authress SDKs, not meant to be decoded. Must be saved on created, as it will never be returned from the API ever again. Authress only saved the corresponding public key to verify private access keys.
      * @type {string}
      * @memberof ClientAccessKey
@@ -443,6 +455,18 @@ export interface AccessKeyResponse {
      * @memberof AccessKeyResponse
      */
     generationstring?: string;
+    /**
+     * The DER-encoded SPKI public key as a base64 string, returned when the access key was created from an uploaded `publicKey`.
+     * @type {string}
+     * @memberof AccessKeyResponse
+     */
+    publicKey?: string;
+    /**
+     * The signing algorithm of the key. Keys that Authress generates are always EdDSA. An uploaded `publicKey` without an algorithm is determined from the key: Ed25519 keys are EdDSA and RSA keys are RS512.
+     * @type {string}
+     * @memberof AccessKeyResponse
+     */
+    algorithm?: 'EdDSA' | 'RS512';
     /**
      * An encoded access key which contains identifying information for client access token creation. For direct use with the Authress SDKs, not meant to be decoded. Must be saved on created, as it will never be returned from the API ever again. Authress only saved the corresponding public key to verify private access keys.
      * @type {string}
@@ -993,9 +1017,10 @@ export interface ServiceClientsApi {
    * Create a new access key for the client so that a service can authenticate with Authress as that client. Using the client will allow delegation of permission checking of users.
    * @summary Request a new access key
    * @param {string} clientId The unique identifier of the client.
+   * @param {object} [options] Upload a `publicKey` to bring your own private key. `algorithm` is the signing algorithm of that key, and is determined from the key when not specified.
    * @throws {ArgumentRequiredError}
    */
-  requestAccessKey(clientId: string, options?: { publicKey?: string }): Promise<Response<AccessKeyResponse>>;
+  requestAccessKey(clientId: string, options?: { publicKey?: string, algorithm?: 'EdDSA' | 'RS512' }): Promise<Response<AccessKeyResponse>>;
   /**
    * Updates a client information.
    * @summary Update a client
