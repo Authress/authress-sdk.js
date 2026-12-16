@@ -56,13 +56,21 @@ class ServiceClientsApi {
     return response;
   }
 
-  async requestAccessKey(clientId, body) {
+  async requestAccessKey(clientId, options) {
     // verify required parameter 'clientId' is not null or undefined
     if (clientId === null || clientId === undefined) {
       throw new ArgumentRequiredError('clientId', 'Required parameter clientId was null or undefined when calling requestAccessKey.');
     }
     const url = `/v1/clients/${encodeURIComponent(String(clientId))}/access-keys`;
-    const response = await this.client.post(url, body);
+    // The API rejects any request body property other than publicKey and algorithm
+    const body = {};
+    if (options?.publicKey !== undefined) {
+      body.publicKey = options.publicKey;
+    }
+    if (options?.algorithm !== undefined) {
+      body.algorithm = options.algorithm;
+    }
+    const response = await this.client.post(url, Object.keys(body).length ? body : undefined);
     return response;
   }
 

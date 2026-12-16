@@ -22,12 +22,20 @@ describe('serviceClientsApi.js requestAccessKey()', () => {
     expect(client.requests).to.eql([{ url: '/v1/clients/sc_fixture/access-keys', body: { publicKey: 'MCowBQYDK2VwAyEA', algorithm: 'RS512' } }]);
   });
 
-  it('returns the algorithm the API saved with the key', async () => {
-    const response = { data: { clientId: 'sc_fixture', keyId: 'abcd', algorithm: 'EdDSA', accessKey: 'sc_fixture.abcd.acc_fixture.key' } };
+  it('never sends readOnly properties in the request body', async () => {
+    const client = createRecordingClient({ data: {} });
+    const options = {
+      keyId: 'abcd',
+      clientId: 'sc_fixture',
+      generationDate: '2024-01-15T12:00:00.000Z',
+      clientSecret: 'secret',
+      accessKey: 'x',
+      publicKey: 'MCowBQYDK2VwAyEA'
+    };
 
-    const result = await new ServiceClientsApi(createRecordingClient(response)).requestAccessKey('sc_fixture');
+    await new ServiceClientsApi(client).requestAccessKey('sc_fixture', options);
 
-    expect(result.data.algorithm).to.eql('EdDSA');
+    expect(client.requests).to.eql([{ url: '/v1/clients/sc_fixture/access-keys', body: { publicKey: 'MCowBQYDK2VwAyEA' } }]);
   });
 
   it('sends no body when no options are given, so Authress generates an EdDSA key', async () => {
@@ -36,5 +44,27 @@ describe('serviceClientsApi.js requestAccessKey()', () => {
     await new ServiceClientsApi(client).requestAccessKey('sc_fixture');
 
     expect(client.requests).to.eql([{ url: '/v1/clients/sc_fixture/access-keys', body: undefined }]);
+  });
+
+  it('returns every property of the created access key', async () => {
+    const data = {
+      keyId: 'abcd',
+      clientId: 'sc_fixture',
+      publicKey: 'MCowBQYDK2VwAyEA',
+      algorithm: 'EdDSA',
+      generationDate: '2024-01-15T12:00:00.000Z',
+      clientSecret: 'secret',
+      accessKey: 'sc_fixture.abcd.acc_fixture.key'
+    };
+
+    const result = await new ServiceClientsApi(createRecordingClient({ data })).requestAccessKey('sc_fixture');
+
+    expect(result.data).to.eql(data);
+  });
+
+  it('resolves when the response only contains the keyId', async () => {
+    const result = await new ServiceClientsApi(createRecordingClient({ data: { keyId: 'abcd' } })).requestAccessKey('sc_fixture');
+
+    expect(result.data.keyId).to.eql('abcd');
   });
 });
