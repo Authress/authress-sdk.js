@@ -274,7 +274,7 @@ export interface ClientAccessKey {
      * @type {string}
      * @memberof ClientAccessKey
      */
-    clientId: string;
+    clientId?: string;
     /**
      *
      * @type {string}
@@ -299,6 +299,12 @@ export interface ClientAccessKey {
      * @memberof ClientAccessKey
      */
     accessKey?: string;
+    /**
+     * The unencoded OAuth client secret used with the OAuth endpoints to request a JWT using the 'client_credentials' grant type. Pass the clientId and the clientSecret to the documented /tokens endpoint.
+     * @type {string}
+     * @memberof ClientAccessKey
+     */
+    clientSecret?: string;
 }
 
 /**
@@ -448,13 +454,13 @@ export interface AccessKeyResponse {
      * @type {string}
      * @memberof AccessKeyResponse
      */
-    clientId: string;
+    clientId?: string;
     /**
      *
      * @type {string}
      * @memberof AccessKeyResponse
      */
-    generationstring?: string;
+    generationDate?: string;
     /**
      * The DER-encoded SPKI public key as a base64 string, returned when the access key was created from an uploaded `publicKey`.
      * @type {string}
