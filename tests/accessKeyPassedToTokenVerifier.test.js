@@ -1,7 +1,12 @@
 const { expect } = require('chai');
 const fixtures = require('./fixtures/pqc-fixtures.json');
 
-const tokenVerifier = require('../src/tokenVerifier');
+const verifierPath = require.resolve('../src/tokenVerifier');
+// The verifier caches JWKS keys at module level by url and kid, so each verification loads a fresh module to assert the JWKS requests.
+const tokenVerifier = (...args) => {
+  delete require.cache[verifierPath];
+  return require(verifierPath)(...args);
+};
 const ServiceClientTokenProvider = require('../src/serviceClientTokenProvider');
 const TokenVerificationError = require('../src/tokenVerificationError');
 
@@ -26,24 +31,33 @@ describe('tokenVerifier.js given a service client access key instead of a JWT', 
     expect(accessKey.split('.')).to.have.length(4);
   }, TEST_TIMEOUT_MS);
 
-  it('the fallback calls the provider instance as a function, which throws because ServiceClientTokenProvider instances are not callable', () => {
-    expect(() => (new ServiceClientTokenProvider(accessKey, fixtures.customDomain))()).to.throw(TypeError);
-  }, TEST_TIMEOUT_MS);
-
-  it('so verifying the access key is rejected as an invalid token without fetching any JWKS', async () => {
+  it('signs a token from the access key and verifies it against the service client JWKS', async () => {
     const httpClient = createHttpClient();
-    let error;
-    try {
-      await tokenVerifier(httpClient, accessKey);
-    } catch (verifyError) {
-      error = verifyError;
-    }
-    expect(error).to.be.instanceOf(TokenVerificationError);
-    expect(error.message).to.eql('Unauthorized: Invalid token');
-    expect(httpClient.requestedUrls).to.eql([]);
+
+    const claims = await tokenVerifier(httpClient, accessKey);
+
+    expect(claims.sub).to.eql(fixtures.clientId);
+    expect(claims.client_id).to.eql(fixtures.clientId);
+    expect(claims.iss).to.eql(fixtures.serviceClientIssuer);
+    expect(httpClient.requestedUrls).to.eql([`${fixtures.jwksUrls.serviceClient}?kid=${fixtures.serviceClientAccessKey.keyId}`]);
   }, TEST_TIMEOUT_MS);
 
-  it('while the same access key signed through getToken() verifies, which is what the fallback was written to do', async () => {
+  ['not-a-jwt', 'a.b.c.not-a-private-key', 'sc_fixture.sc-ed-1.acc_fixture'].forEach(input => {
+    it(`rejects ${input}, which is neither a JWT nor a usable access key, as an invalid token without fetching any JWKS`, async () => {
+      const httpClient = createHttpClient();
+      let error;
+      try {
+        await tokenVerifier(httpClient, input);
+      } catch (verifyError) {
+        error = verifyError;
+      }
+      expect(error).to.be.instanceOf(TokenVerificationError);
+      expect(error.message).to.eql('Unauthorized: Invalid token');
+      expect(httpClient.requestedUrls).to.eql([]);
+    }, TEST_TIMEOUT_MS);
+  });
+
+  it('signs the same token through getToken(), which is what the fallback uses', async () => {
     const httpClient = createHttpClient();
     const token = await new ServiceClientTokenProvider(accessKey, fixtures.customDomain).getToken();
 

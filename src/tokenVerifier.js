@@ -168,11 +168,9 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
   let authenticationToken = requestToken;
   let unverifiedToken = decode(requestToken);
   if (!unverifiedToken) {
-    // Check if the token is a client secret and then create a token dynamically from that
     try {
-      const replacementToken = await (new ServiceClientTokenProvider(requestToken, authressCustomDomain))();
-      authenticationToken = replacementToken;
-      unverifiedToken = decode(replacementToken);
+      authenticationToken = await new ServiceClientTokenProvider(requestToken, authressCustomDomain).getToken();
+      unverifiedToken = decode(authenticationToken);
     } catch (_) {
       throw new TokenVerificationError('Unauthorized: Invalid token');
     }
