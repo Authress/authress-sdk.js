@@ -1,4 +1,3 @@
-const { SignJWT } = require('jose');
 const { createPrivateKey } = require('crypto');
 const ArgumentRequiredError = require('./argumentRequiredError');
 const InvalidAccessKeyError = require('./invalidAccessKeyError');
@@ -50,6 +49,7 @@ class ServiceClientTokenProvider {
       throw new InvalidAccessKeyError();
     }
 
+    const { SignJWT } = await import('jose');
     try {
       const importedKey = createPrivateKey({ key: Buffer.from(this.decodedAccessKey.privateKey, 'base64'), format: 'der', type: 'pkcs8' });
       const header = Object.assign({ alg: 'EdDSA', kid: this.decodedAccessKey.keyId, typ: 'at+jwt' }, options?.jwtOverrides?.header || {});
@@ -114,6 +114,7 @@ class ServiceClientTokenProvider {
       codeJwt.email_verified = true;
     }
 
+    const { SignJWT } = await import('jose');
     const importedKey = createPrivateKey({ key: Buffer.from(this.decodedAccessKey.privateKey, 'base64'), format: 'der', type: 'pkcs8' });
     const encodedCode = await new SignJWT(codeJwt).setProtectedHeader({ alg: 'EdDSA', kid: this.decodedAccessKey.keyId, typ: 'oauth-authz-req+jwt' }).sign(importedKey);
 

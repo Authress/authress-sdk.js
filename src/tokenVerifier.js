@@ -1,4 +1,3 @@
-const { jwtVerify, importJWK } = require('jose');
 const base64url = require('base64url');
 const { DateTime } = require('luxon');
 const { URL } = require('url');
@@ -224,6 +223,7 @@ module.exports = async function(authressCustomDomainOrHttpClient, requestToken, 
     }
   }
 
+  const { jwtVerify, importJWK } = await import('jose');
   try {
     const verifiedToken = await jwtVerify(authenticationToken, await importJWK(key, algorithm), { algorithms: [algorithm], issuer, ...options.verifierOptions });
     return verifiedToken.payload;

@@ -1,5 +1,4 @@
 const { expect } = require('chai');
-const { SignJWT, generateKeyPair, exportJWK } = require('jose');
 const { createTestServer } = require('./helpers/testServer');
 const { TokenVerifier } = require('..');
 
@@ -9,8 +8,11 @@ let server;
 let baseUrl;
 let signingKey;
 let publicJwk;
+let SignJWT;
 
 beforeAll(async () => {
+  const { generateKeyPair, exportJWK, SignJWT: joseSignJWT } = await import('jose');
+  SignJWT = joseSignJWT;
   const { publicKey, privateKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519' });
   signingKey = privateKey;
   publicJwk = { ...await exportJWK(publicKey), alg: 'EdDSA' };

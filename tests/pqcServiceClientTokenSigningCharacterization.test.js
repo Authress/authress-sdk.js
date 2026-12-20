@@ -1,6 +1,5 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
-const { jwtVerify, importJWK } = require('jose');
 const base64url = require('base64url');
 const { KMSClient, SignCommand } = require('@aws-sdk/client-kms');
 
@@ -71,6 +70,7 @@ describe('pqc phase 0: serviceClientTokenProvider.js current signing behavior', 
     const token = await new ServiceClientTokenProvider(accessKey, fixtures.customDomain).getToken();
     expect(token).to.be.a('string');
 
+    const { jwtVerify, importJWK } = await import('jose');
     const verified = await jwtVerify(token, await importJWK(publicJwk), { algorithms: ['EdDSA'], issuer: fixtures.serviceClientIssuer, audience });
     expect(verified.payload).to.have.property('sub', clientId);
     expect(verified.protectedHeader).to.have.property('kid', keyId);
