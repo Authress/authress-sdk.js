@@ -116,11 +116,14 @@ function resolveAlgorithm(jwk) {
 }
 
 const keyOfSupportedAlgorithm = {
-  EdDSA: { kty: 'OKP', crv: 'Ed25519' },
-  RS256: { kty: 'RSA' },
-  RS512: { kty: 'RSA' },
-  ES384: { kty: 'EC', crv: 'P-384' },
-  ES512: { kty: 'EC', crv: 'P-521' }
+  'EdDSA': { kty: 'OKP', crv: 'Ed25519' },
+  'RS256': { kty: 'RSA' },
+  'RS512': { kty: 'RSA' },
+  'ES384': { kty: 'EC', crv: 'P-384' },
+  'ES512': { kty: 'EC', crv: 'P-521' },
+  'ML-DSA-44': { kty: 'AKP' },
+  'ML-DSA-65': { kty: 'AKP' },
+  'ML-DSA-87': { kty: 'AKP' }
 };
 
 const MINIMUM_RSA_MODULUS_BITS = 2048;

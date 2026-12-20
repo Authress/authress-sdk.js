@@ -43,7 +43,6 @@ const verify = async fixtureToken => {
 const ACCEPTED = { accepted: true };
 const rejected = message => ({ accepted: false, message });
 const unsupported = (algorithm, keyType) => ({ ...rejected(`Unauthorized: Unsupported algorithm '${algorithm || '(none)'}' for key type '${keyType}'`), unsupportedAlgorithm: algorithm });
-const willChangeInPhase = (phase, expectation) => ({ ...expectation, willChangeInPhase: phase });
 
 const ALG_NOT_ALLOWED = 'Unauthorized: "alg" (Algorithm) Header Parameter value not allowed';
 
@@ -53,7 +52,7 @@ const expectedAccountTokenOutcomes = {
   validRS512With4096BitKey: ACCEPTED,
   validRS256With2048BitKey: ACCEPTED,
   validES256: unsupported('ES256', 'EC'),
-  validMlDsa44: willChangeInPhase(4, unsupported('ML-DSA-44', 'AKP')),
+  validMlDsa44: ACCEPTED,
   validEdDSAWhenJwkHasNoAlg: ACCEPTED,
   validRS512WhenJwkHasNoAlg: ACCEPTED,
   validEdDSAWithAkpKeyInJwks: ACCEPTED,
@@ -72,8 +71,8 @@ const expectedAccountTokenOutcomes = {
   validES512: ACCEPTED,
   validES384WhenJwkHasNoAlg: ACCEPTED,
   validES512WhenJwkHasNoAlg: ACCEPTED,
-  validMlDsa65: willChangeInPhase(4, unsupported('ML-DSA-65', 'AKP')),
-  validMlDsa87: willChangeInPhase(4, unsupported('ML-DSA-87', 'AKP')),
+  validMlDsa65: ACCEPTED,
+  validMlDsa87: ACCEPTED,
   validRS512With1024BitKey: rejected('Unauthorized: RSA key size 1024 bits is outside 2048 to 8192'),
   validRS512With3072BitKey: ACCEPTED,
   validRS512With8192BitKey: ACCEPTED,
