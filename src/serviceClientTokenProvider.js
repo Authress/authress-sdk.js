@@ -5,6 +5,23 @@ const { sanitizeUrl } = require('./util');
 
 const packageInfo = require('../package.json');
 
+const mlDsa44AccessKeyPrefix = 'mldsa44-';
+const mlDsa44SeedOnlyPkcs8Prefix = Buffer.from('3034020100300b060960864801650304031104228020', 'hex');
+
+/**
+ * Access keys carry either PKCS8 DER of an Ed25519 key, or `mldsa44-` and the 32 byte ML-DSA-44 seed, in either base64 alphabet.
+ */
+function importAccessKeyPrivateKey(privateKeySegment) {
+  if (!privateKeySegment.startsWith(mlDsa44AccessKeyPrefix)) {
+    return { alg: 'EdDSA', key: createPrivateKey({ key: Buffer.from(privateKeySegment, 'base64'), format: 'der', type: 'pkcs8' }) };
+  }
+  const seed = Buffer.from(privateKeySegment.slice(mlDsa44AccessKeyPrefix.length), 'base64');
+  if (seed.length !== 32) {
+    throw new InvalidAccessKeyError();
+  }
+  return { alg: 'ML-DSA-44', key: createPrivateKey({ key: Buffer.concat([mlDsa44SeedOnlyPkcs8Prefix, seed]), format: 'der', type: 'pkcs8' }) };
+}
+
 function getIssuer(unsanitizedAuthressCustomDomain, decodedAccessKey) {
   const authressCustomDomain = sanitizeUrl(unsanitizedAuthressCustomDomain).replace(/\/+$/, '');
   return `${authressCustomDomain}/v1/clients/${encodeURIComponent(decodedAccessKey.clientId)}`;
@@ -51,9 +68,9 @@ class ServiceClientTokenProvider {
 
     const { SignJWT } = await import('jose');
     try {
-      const importedKey = createPrivateKey({ key: Buffer.from(this.decodedAccessKey.privateKey, 'base64'), format: 'der', type: 'pkcs8' });
-      const header = Object.assign({ alg: 'EdDSA', kid: this.decodedAccessKey.keyId, typ: 'at+jwt' }, options?.jwtOverrides?.header || {});
-      const token = await new SignJWT(jwt).setProtectedHeader(header).sign(importedKey);
+      const { alg, key } = importAccessKeyPrivateKey(this.decodedAccessKey.privateKey);
+      const header = Object.assign({ alg, kid: this.decodedAccessKey.keyId, typ: 'at+jwt' }, options?.jwtOverrides?.header || {});
+      const token = await new SignJWT(jwt).setProtectedHeader(header).sign(key);
       this.cachedKeyData = { token, expires: jwt.exp * 1000 };
       return token;
     } catch (error) {
@@ -115,8 +132,8 @@ class ServiceClientTokenProvider {
     }
 
     const { SignJWT } = await import('jose');
-    const importedKey = createPrivateKey({ key: Buffer.from(this.decodedAccessKey.privateKey, 'base64'), format: 'der', type: 'pkcs8' });
-    const encodedCode = await new SignJWT(codeJwt).setProtectedHeader({ alg: 'EdDSA', kid: this.decodedAccessKey.keyId, typ: 'oauth-authz-req+jwt' }).sign(importedKey);
+    const { alg, key } = importAccessKeyPrivateKey(this.decodedAccessKey.privateKey);
+    const encodedCode = await new SignJWT(codeJwt).setProtectedHeader({ alg, kid: this.decodedAccessKey.keyId, typ: 'oauth-authz-req+jwt' }).sign(key);
 
     const url = new URL(authressCustomDomainLoginUrl);
     // the UI always redirects to /login for handling redirects, we definitely cannot change this now as customers will have registered this path in third party tools.
