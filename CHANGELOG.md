@@ -1,6 +1,12 @@
 # Change log
 This is the changelog for [Authress SDK](readme.md).
 
+## 3.3 ##
+* Add post-quantum (PQC) support. `verifyToken` verifies tokens signed with ML-DSA-44, ML-DSA-65, and ML-DSA-87.
+* Service client access keys that start with `mldsa44-` sign tokens with ML-DSA-44. Existing access keys are unchanged.
+* `KmsServiceClientTokenProvider` signs with ML-DSA-44 and RSA KMS keys as well as EdDSA. The algorithm is the one Authress publishes for the `keyId`, so the public key of the KMS key must be uploaded to Authress first.
+* `ClientAccessKey` has the new `algorithm` property, and `requestAccessKey` accepts an `algorithm` option.
+* Require minimum Node version to be 24.7.
 ## 3.2 ##
 * Require minimum Node version to be 22.
 
