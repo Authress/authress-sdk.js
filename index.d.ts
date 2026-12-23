@@ -288,7 +288,7 @@ export interface ClientAccessKey {
      */
     publicKey?: string;
     /**
-     * The signing algorithm of the key. Keys that Authress generates are always EdDSA. An uploaded `publicKey` without an algorithm is determined from the key: Ed25519 keys are EdDSA and RSA keys are RS512.
+     * The signing algorithm of the key. Use `ML-DSA-44`, the post-quantum algorithm, for every new access key. When specifying a `publicKey` the algorithm is optional and is determined from the key: ML-DSA-44 keys are ML-DSA-44, Ed25519 keys are EdDSA, and RSA keys are RS512. When no `publicKey` is specified, Authress generates a key for the requested algorithm, `ML-DSA-44` or `EdDSA`. An ML-DSA-44 access key carries its private key as `mldsa44-` followed by the base64url encoded 32-byte seed, and requires an Authress SDK version that supports ML-DSA-44.
      * @type {string}
      * @memberof ClientAccessKey
      */
@@ -468,7 +468,7 @@ export interface AccessKeyResponse {
      */
     publicKey?: string;
     /**
-     * The signing algorithm of the key. Keys that Authress generates are always EdDSA. An uploaded `publicKey` without an algorithm is determined from the key: Ed25519 keys are EdDSA and RSA keys are RS512.
+     * The signing algorithm of the key. Use `ML-DSA-44`, the post-quantum algorithm, for every new access key. When specifying a `publicKey` the algorithm is optional and is determined from the key: ML-DSA-44 keys are ML-DSA-44, Ed25519 keys are EdDSA, and RSA keys are RS512. When no `publicKey` is specified, Authress generates a key for the requested algorithm, `ML-DSA-44` or `EdDSA`. An ML-DSA-44 access key carries its private key as `mldsa44-` followed by the base64url encoded 32-byte seed, and requires an Authress SDK version that supports ML-DSA-44.
      * @type {string}
      * @memberof AccessKeyResponse
      */
