@@ -1274,7 +1274,7 @@ export class ServiceClientTokenProvider {
  * @interface AwsKmsTokenProviderParameters
  */
 export interface AwsKmsTokenProviderParameters {
-  /** The ARN of the AWS KMS Ed25519 key used for signing. */
+  /** The ARN of the AWS KMS key used for signing. Its key spec must match the `algorithm`: ML_DSA_44 for `ML-DSA-44`, ECC_NIST_EDWARDS25519 for `EdDSA`, RSA_3072 or RSA_4096 for `RS256` and `RS512`. */
   kmsKeyArn: string;
   /** The Authress service client ID. */
   clientId: string;
@@ -1282,10 +1282,12 @@ export interface AwsKmsTokenProviderParameters {
   keyId: string;
   /** The Authress account ID. */
   authressAccountId: string;
+  /** The algorithm of the KMS key. Use `ML-DSA-44`, the post-quantum algorithm, for every new KMS key. (Default: **EdDSA**, so that providers created before this setting existed keep signing with their existing key) */
+  algorithm?: 'ML-DSA-44' | 'EdDSA' | 'RS256' | 'RS512';
 }
 
 /**
- * KmsServiceClientTokenProvider — signs Authress service client JWTs using an AWS KMS Ed25519 key.
+ * KmsServiceClientTokenProvider — signs Authress service client JWTs using an AWS KMS key.
  * Requires the optional peer dependency `@aws-sdk/client-kms` to be installed.
  * @export
  */

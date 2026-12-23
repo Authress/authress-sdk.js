@@ -12,12 +12,24 @@ function getIssuer(unsanitizedAuthressCustomDomain, clientId) {
   return `${authressCustomDomain}/v1/clients/${encodeURIComponent(clientId)}`;
 }
 
+// The signing input of a service client token is a few hundred bytes, so it always fits in the 4096 byte RAW message limit of KMS Sign and ML-DSA never needs EXTERNAL_MU
+const kmsSigningAlgorithms = {
+  'EdDSA': 'ED25519_SHA_512',
+  'ML-DSA-44': 'ML_DSA_SHAKE_256',
+  'RS256': 'RSASSA_PKCS1_V1_5_SHA_256',
+  'RS512': 'RSASSA_PKCS1_V1_5_SHA_512'
+};
+
 class KmsServiceClientTokenProvider {
-  constructor({ kmsKeyArn, clientId, keyId, authressAccountId }) {
+  constructor({ kmsKeyArn, clientId, keyId, authressAccountId, algorithm = 'EdDSA' }) {
     if (!KMSClient) {
       throw new Error('KmsServiceClientTokenProvider requires @aws-sdk/client-kms. Install it: npm install @aws-sdk/client-kms');
     }
+    if (!Object.prototype.hasOwnProperty.call(kmsSigningAlgorithms, algorithm)) {
+      throw new Error(`The KMS key algorithm ${JSON.stringify(algorithm)} is not supported. Supported algorithms: ${Object.keys(kmsSigningAlgorithms).join(', ')}`);
+    }
 
+    this.algorithm = algorithm;
     this.kmsKeyArn = kmsKeyArn;
     this.clientId = clientId;
     this.keyId = keyId;
@@ -49,7 +61,7 @@ class KmsServiceClientTokenProvider {
       scope: 'openid'
     };
 
-    const header = { alg: 'EdDSA', kid: this.keyId, typ: 'at+jwt' };
+    const header = { alg: this.algorithm, kid: this.keyId, typ: 'at+jwt' };
     const headerEncoded = base64url.encode(JSON.stringify(header));
     const payloadEncoded = base64url.encode(JSON.stringify(jwt));
     const signingInput = `${headerEncoded}.${payloadEncoded}`;
@@ -57,7 +69,7 @@ class KmsServiceClientTokenProvider {
     const { Signature } = await this.kmsClient.send(new SignCommand({
       KeyId: this.kmsKeyArn,
       Message: Buffer.from(signingInput),
-      SigningAlgorithm: 'ED25519_SHA_512',
+      SigningAlgorithm: kmsSigningAlgorithms[this.algorithm],
       MessageType: 'RAW'
     }));
 
