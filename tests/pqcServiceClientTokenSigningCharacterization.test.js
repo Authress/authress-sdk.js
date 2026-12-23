@@ -138,6 +138,7 @@ describe('pqc phase 0: kmsServiceClientTokenProvider.js current signing behavior
   let sendStub;
   beforeEach(() => {
     sendStub = sandbox.stub(KMSClient.prototype, 'send').resolves({ Signature: mockedSignature });
+    sandbox.stub(global, 'fetch').resolves({ ok: true, status: 200, json: () => Promise.resolve({ keys: [{ kid: keyId, alg: 'EdDSA' }] }) });
   });
 
   const createProvider = authressCustomDomain => {

@@ -20,16 +20,15 @@ const kmsSigningAlgorithms = {
   'RS512': 'RSASSA_PKCS1_V1_5_SHA_512'
 };
 
+const supportedAlgorithms = Object.keys(kmsSigningAlgorithms).join(', ');
+
 class KmsServiceClientTokenProvider {
-  constructor({ kmsKeyArn, clientId, keyId, authressAccountId, algorithm = 'EdDSA' }) {
+  constructor({ kmsKeyArn, clientId, keyId, authressAccountId }) {
     if (!KMSClient) {
       throw new Error('KmsServiceClientTokenProvider requires @aws-sdk/client-kms. Install it: npm install @aws-sdk/client-kms');
     }
-    if (!Object.prototype.hasOwnProperty.call(kmsSigningAlgorithms, algorithm)) {
-      throw new Error(`The KMS key algorithm ${JSON.stringify(algorithm)} is not supported. Supported algorithms: ${Object.keys(kmsSigningAlgorithms).join(', ')}`);
-    }
 
-    this.algorithm = algorithm;
+    this.algorithm = null;
     this.kmsKeyArn = kmsKeyArn;
     this.clientId = clientId;
     this.keyId = keyId;
@@ -39,6 +38,32 @@ class KmsServiceClientTokenProvider {
 
     const region = kmsKeyArn.split(':')[3];
     this.kmsClient = new KMSClient({ region });
+  }
+
+  /**
+   * The algorithm is whatever Authress publishes for the key id, the same value that every token verifier reads, so a token is never signed with an algorithm Authress will not verify it with.
+   * It is kept once found, because the key id of a published key never changes algorithm.
+   */
+  async resolveAlgorithm(issuer) {
+    if (this.algorithm) {
+      return this.algorithm;
+    }
+
+    const jwksUrl = `${issuer}/.well-known/openid-configuration/jwks?kid=${encodeURIComponent(this.keyId)}`;
+    const response = await fetch(jwksUrl);
+    if (!response.ok) {
+      throw new Error(`Reading the public key of the service client access key ${this.keyId} from ${jwksUrl} responded with ${response.status}`);
+    }
+    const { keys } = await response.json();
+    const publishedKey = (Array.isArray(keys) ? keys : []).find(key => key && key.kid === this.keyId);
+    if (!publishedKey) {
+      throw new Error(`The associated public key for the service client access key ${this.keyId} is not available. The public key must be uploaded to Authress before this provider can sign with the KMS key, and for new access keys it can take up to 5 minutes to become available.`);
+    }
+    if (!Object.prototype.hasOwnProperty.call(kmsSigningAlgorithms, publishedKey.alg)) {
+      throw new Error(`The public key of the service client access key ${this.keyId} is published as ${JSON.stringify(publishedKey.alg)}, which KMS signing does not support. Supported algorithms: ${supportedAlgorithms}`);
+    }
+    this.algorithm = publishedKey.alg;
+    return this.algorithm;
   }
 
   async getToken() {
@@ -61,7 +86,8 @@ class KmsServiceClientTokenProvider {
       scope: 'openid'
     };
 
-    const header = { alg: this.algorithm, kid: this.keyId, typ: 'at+jwt' };
+    const algorithm = await this.resolveAlgorithm(jwt.iss);
+    const header = { alg: algorithm, kid: this.keyId, typ: 'at+jwt' };
     const headerEncoded = base64url.encode(JSON.stringify(header));
     const payloadEncoded = base64url.encode(JSON.stringify(jwt));
     const signingInput = `${headerEncoded}.${payloadEncoded}`;
@@ -69,7 +95,7 @@ class KmsServiceClientTokenProvider {
     const { Signature } = await this.kmsClient.send(new SignCommand({
       KeyId: this.kmsKeyArn,
       Message: Buffer.from(signingInput),
-      SigningAlgorithm: kmsSigningAlgorithms[this.algorithm],
+      SigningAlgorithm: kmsSigningAlgorithms[algorithm],
       MessageType: 'RAW'
     }));
 

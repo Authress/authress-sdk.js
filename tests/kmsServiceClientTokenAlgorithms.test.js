@@ -9,6 +9,7 @@ const KmsServiceClientTokenProvider = require('../src/kmsServiceClientTokenProvi
 
 const TEST_TIMEOUT_MS = 30000;
 const KMS_RAW_MESSAGE_LIMIT_BYTES = 4096;
+const ONE_DAY_SECONDS = 60 * 60 * 24;
 const kmsKeyArn = 'arn:aws:kms:eu-west-1:111122223333:key/11111111-2222-3333-4444-555555555555';
 const clientId = 'sc_fixture';
 const keyId = 'sc-kms-1';
@@ -29,9 +30,12 @@ const decodeParts = token => {
   return { header, payload, segments: token.split('.') };
 };
 
-describe('kmsServiceClientTokenProvider.js algorithms', () => {
+const jwksResponse = (body, status = 200) => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });
+
+describe('kmsServiceClientTokenProvider.js algorithm from the Authress published key', () => {
   let sandbox;
   let sendStub;
+  let fetchStub;
   beforeAll(async () => {
     await Promise.all(Object.values(kmsKeys).map(async kmsKey => {
       kmsKey.keyPair = await generateKeyPair(kmsKey.keyType, kmsKey.keyOptions);
@@ -39,10 +43,11 @@ describe('kmsServiceClientTokenProvider.js algorithms', () => {
   }, TEST_TIMEOUT_MS);
   beforeEach(() => {
     sandbox = sinon.createSandbox();
+    sandbox.useFakeTimers({ now: Date.UTC(2030, 0, 1), toFake: ['Date'] });
   });
   afterEach(() => sandbox.restore());
 
-  // The stub is KMS: it signs with the key of the requested algorithm, and it refuses what the real KMS Sign API refuses
+  // The stub is KMS: it signs with its one key, and refuses what the real KMS Sign API refuses
   const stubKmsWithKey = algorithm => {
     sendStub = sandbox.stub(KMSClient.prototype, 'send').callsFake(command => {
       const { Message, MessageType, SigningAlgorithm } = command.input;
@@ -55,15 +60,24 @@ describe('kmsServiceClientTokenProvider.js algorithms', () => {
       return Promise.resolve({ Signature: signWithKmsKey(algorithm, Buffer.from(Message)) });
     });
   };
-
-  const createProvider = algorithm => new KmsServiceClientTokenProvider({ kmsKeyArn, clientId, keyId, authressAccountId, ...algorithm && { algorithm } });
+  const stubPublishedKey = jwk => {
+    fetchStub = sandbox.stub(global, 'fetch').callsFake(() => jwksResponse({ keys: [{ kid: 'another-key', alg: 'EdDSA' }, jwk] }));
+  };
+  const createProvider = authressCustomDomain => {
+    const provider = new KmsServiceClientTokenProvider({ kmsKeyArn, clientId, keyId, authressAccountId });
+    provider.authressCustomDomain = authressCustomDomain;
+    return provider;
+  };
 
   Object.keys(kmsKeys).forEach(algorithm => {
-    describe(algorithm, () => {
-      it(`signs an at+jwt with the ${algorithm} header and a signature that verifies against the KMS public key`, async () => {
+    describe(`a key Authress publishes as ${algorithm}`, () => {
+      beforeEach(() => {
         stubKmsWithKey(algorithm);
+        stubPublishedKey({ kid: keyId, alg: algorithm });
+      });
 
-        const token = await createProvider(algorithm).getToken();
+      it(`signs an at+jwt with the ${algorithm} header and a signature that verifies against the KMS public key`, async () => {
+        const token = await createProvider().getToken();
 
         const { header, segments } = decodeParts(token);
         expect(header).to.eql({ alg: algorithm, kid: keyId, typ: 'at+jwt' });
@@ -71,9 +85,7 @@ describe('kmsServiceClientTokenProvider.js algorithms', () => {
       }, TEST_TIMEOUT_MS);
 
       it(`calls KMS Sign once with ${kmsKeys[algorithm].signingAlgorithm}, a RAW message under the 4096 byte limit, and the key arn`, async () => {
-        stubKmsWithKey(algorithm);
-
-        await createProvider(algorithm).getToken();
+        await createProvider().getToken();
 
         expect(sendStub.callCount).to.eql(1);
         const command = sendStub.firstCall.args[0];
@@ -84,17 +96,56 @@ describe('kmsServiceClientTokenProvider.js algorithms', () => {
     });
   });
 
-  it('signs with EdDSA when no algorithm is configured, as every provider created before the algorithm setting existed', async () => {
-    stubKmsWithKey('EdDSA');
+  describe('looking up the published key', () => {
+    beforeEach(() => {
+      stubKmsWithKey('ML-DSA-44');
+      stubPublishedKey({ kid: keyId, alg: 'ML-DSA-44' });
+    });
 
-    const token = await createProvider().getToken();
+    it('reads the jwks of the service client for the key id, anonymously, from the account api.authress.io issuer', async () => {
+      await createProvider().getToken();
 
-    expect(decodeParts(token).header.alg).to.eql('EdDSA');
-  }, TEST_TIMEOUT_MS);
+      expect(fetchStub.callCount).to.eql(1);
+      expect(fetchStub.firstCall.args[0]).to.eql(`https://${authressAccountId}.api.authress.io/v1/clients/${clientId}/.well-known/openid-configuration/jwks?kid=${keyId}`);
+      expect(JSON.stringify(fetchStub.firstCall.args[1] || {})).to.not.match(/authorization/i);
+    }, TEST_TIMEOUT_MS);
 
-  ['ES256', 'ML-DSA-65', 'ML-DSA-87', 'none', ''].forEach(unsupportedAlgorithm => {
-    it(`throws from the constructor when the algorithm is ${JSON.stringify(unsupportedAlgorithm)}, naming the supported algorithms`, () => {
-      expect(() => new KmsServiceClientTokenProvider({ kmsKeyArn, clientId, keyId, authressAccountId, algorithm: unsupportedAlgorithm })).to.throw('EdDSA, ML-DSA-44, RS256, RS512');
+    it('reads the jwks from the injected custom domain', async () => {
+      await createProvider('auth.example.com').getToken();
+
+      expect(fetchStub.firstCall.args[0]).to.eql(`https://auth.example.com/v1/clients/${clientId}/.well-known/openid-configuration/jwks?kid=${keyId}`);
+    }, TEST_TIMEOUT_MS);
+
+    it('looks the algorithm up once, not again when the token expires and is signed again', async () => {
+      const provider = createProvider();
+      await provider.getToken();
+
+      sandbox.clock.tick((ONE_DAY_SECONDS - 3600 + 1) * 1000);
+      await provider.getToken();
+
+      expect(sendStub.callCount).to.eql(2);
+      expect(fetchStub.callCount).to.eql(1);
+    }, TEST_TIMEOUT_MS);
+
+    [
+      ['the jwks does not contain the key id', () => jwksResponse({ keys: [{ kid: 'another-key', alg: 'EdDSA' }] }), `The associated public key for the service client access key ${keyId} is not available`],
+      ['the jwks has no keys', () => jwksResponse({}), `The associated public key for the service client access key ${keyId} is not available`],
+      ['the endpoint answers 404', () => jwksResponse({}, 404), 'responded with 404'],
+      ['the published key is an algorithm KMS signing does not support', () => jwksResponse({ keys: [{ kid: keyId, alg: 'ES256' }] }), 'EdDSA, ML-DSA-44, RS256, RS512'],
+      ['the published key has no algorithm', () => jwksResponse({ keys: [{ kid: keyId }] }), 'EdDSA, ML-DSA-44, RS256, RS512']
+    ].forEach(([name, response, expectedMessage]) => {
+      it(`throws without calling KMS when ${name}, and looks again on the next call`, async () => {
+        fetchStub.callsFake(response);
+        const provider = createProvider();
+
+        const error = await provider.getToken().then(() => null, e => e);
+        expect(error).to.be.instanceOf(Error);
+        expect(error.message).to.include(expectedMessage);
+        expect(sendStub.callCount).to.eql(0);
+
+        await provider.getToken().then(() => null, e => e);
+        expect(fetchStub.callCount).to.eql(2);
+      }, TEST_TIMEOUT_MS);
     });
   });
 });
