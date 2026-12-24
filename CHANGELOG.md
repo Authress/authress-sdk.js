@@ -7,6 +7,7 @@ This is the changelog for [Authress SDK](readme.md).
 * `KmsServiceClientTokenProvider` signs with ML-DSA-44 and RSA KMS keys as well as EdDSA. The algorithm is the one Authress publishes for the `keyId`, so the public key of the KMS key must be uploaded to Authress first.
 * `ClientAccessKey` has the new `algorithm` property, and `requestAccessKey` accepts an `algorithm` option.
 * Require minimum Node version to be 24.7.
+* A token verification key is fetched again from Authress after an hour, so a deleted key stops verifying tokens within the hour. When Authress cannot be reached the cached key is used, a key that does not exist is remembered for a minute, and at most 1000 keys are cached.
 ## 3.2 ##
 * Require minimum Node version to be 22.
 
