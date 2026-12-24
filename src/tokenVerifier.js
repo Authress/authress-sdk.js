@@ -1,15 +1,15 @@
 const base64url = require('base64url');
-const { DateTime } = require('luxon');
 const { URL } = require('url');
 
 const AuthressHttpError = require('./apiError');
 const ServiceClientTokenProvider = require('./serviceClientTokenProvider');
 const TokenVerificationError = require('./tokenVerificationError');
 const UnsupportedAlgorithmError = require('./unsupportedAlgorithmError');
+const VerificationKeyCache = require('./verificationKeyCache');
 const { sanitizeUrl } = require('./util');
 const packageInfo = require('../package.json');
 
-const keyMap = {};
+const keyCache = new VerificationKeyCache();
 const client = {
   async get(url, headers) {
     const fetchHeaders = { ...headers };
@@ -60,36 +60,23 @@ async function getPublicKey(httpClient, jwkKeyListUrl, kid) {
       if (error instanceof SyntaxError) {
         throw new TokenVerificationError('Unauthorized: The JWKS could not be read');
       }
+      // A deleted service client or a deleted account has no JWKS, which is the same answer as a key that does not exist.
+      if (error instanceof AuthressHttpError && error.status === 404) {
+        return null;
+      }
       throw error;
     }
     const keys = Array.isArray(result?.data?.keys) ? result.data.keys : [];
     // Authress adds new key types to the JWKS over time, so only the entry matching the kid is ever interpreted.
-    const jwk = keys.find(key => key && typeof key === 'object' && typeof key.kid === 'string' && key.kid === kid);
-    if (jwk) {
-      return jwk;
-    }
-
-    throw new TokenVerificationError('The associated public key for the specified access token is not available. For Service Client Access Keys, it may not be valid yet or has been deleted. For new Access Keys just created, key validation is cached and can take up to 5 minutes before new keys can be used.');
+    return keys.find(key => key && typeof key === 'object' && typeof key.kid === 'string' && key.kid === kid) || null;
   };
 
-  const hashKey = JSON.stringify({ jwkKeyListUrl, kid });
-
-  try {
-    const keyData = keyMap[hashKey];
-    if (keyData && DateTime.utc() < keyData.expiry) {
-      const key = await keyData.asyncKey;
-      return key;
-    }
-  } catch (_) {
-    keyMap[hashKey] = null;
+  const jwk = await keyCache.get(JSON.stringify({ jwkKeyListUrl, kid }), getKeyUnCached);
+  if (jwk) {
+    return jwk;
   }
 
-  keyMap[hashKey] = {
-    asyncKey: getKeyUnCached(),
-    expiry: DateTime.utc().plus({ hours: 1 })
-  };
-
-  return keyMap[hashKey].asyncKey;
+  throw new TokenVerificationError('The associated public key for the specified access token is not available. For Service Client Access Keys, it may not be valid yet or has been deleted. For new Access Keys just created, key validation is cached and can take up to 5 minutes before new keys can be used.');
 }
 
 /**
